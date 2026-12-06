@@ -1,4 +1,4 @@
-# NextStep Canada (canadian-credential-equivalency-helper)
+# NextStep Canada
 
 High-fidelity prototype for **SFWRENG 4HC3 – Design Project M4 (Group DT3)**.
 
