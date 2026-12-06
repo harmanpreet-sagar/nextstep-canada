@@ -1,0 +1,346 @@
+/* NextStep Canada – pathways for each supported profession (Ontario).
+ * Nursing data lives in data.js (RN_*). This file adds engineering, the
+ * electrical trade and teaching, then registers all four in PATHWAYS.
+ * Checked against the official sources in SOURCES on LAST_CHECKED.
+ */
+
+/* ---------------- Professional Engineer (PEO) ---------------- */
+const ENG_DOCS = [
+  {
+    id: "education", mock: "degree", required: true,
+    name: { en: "Engineering degree and transcripts", fr: "Diplôme d’ingénieur et relevés de notes" },
+    what: { en: "Your bachelor’s degree in engineering and the full transcript of your courses.", fr: "Votre baccalauréat en génie et le relevé complet de vos cours." },
+    example: { en: "Example: Bachelor of Engineering (Civil), four-year program, with official transcript.", fr: "Exemple : baccalauréat en génie civil, programme de quatre ans, avec relevé officiel." },
+    officialRoute: { en: "PEO only accepts transcripts sent directly by your university – copies you send yourself are not accepted.", fr: "PEO n’accepte que les relevés envoyés directement par votre université – vos propres copies ne sont pas acceptées." },
+    source: "peoAcademic",
+  },
+  {
+    id: "experience", mock: "employment", required: true,
+    name: { en: "Engineering work experience", fr: "Expérience de travail en génie" },
+    what: { en: "Letters or records describing your engineering work: projects, your role, dates and who supervised you.", fr: "Des lettres ou dossiers décrivant votre travail en génie : projets, rôle, dates et superviseur." },
+    example: { en: "Example: letter from your employer listing your role as design engineer, 2019–2026, with main projects.", fr: "Exemple : lettre de votre employeur indiquant votre poste d’ingénieur concepteur, 2019–2026, et vos principaux projets." },
+    officialRoute: { en: "For PEO, you describe your experience in a Competency-Based Assessment, and validators who know your work confirm it.", fr: "Pour PEO, vous décrivez votre expérience dans une évaluation fondée sur les compétences, confirmée par des valideurs qui connaissent votre travail." },
+    source: "peoCba",
+  },
+  {
+    id: "identity", mock: "status", required: true,
+    name: { en: "Proof of identity", fr: "Preuve d’identité" },
+    what: { en: "Government-issued photo ID with your legal name and date of birth.", fr: "Pièce d’identité avec photo émise par un gouvernement, indiquant votre nom légal et votre date de naissance." },
+    example: { en: "Example: passport photo page or permanent resident card.", fr: "Exemple : page photo du passeport ou carte de résident permanent." },
+    officialRoute: { en: "You do not need to be a Canadian citizen or permanent resident to get a P.Eng. licence in Ontario.", fr: "Vous n’avez pas besoin d’être citoyen canadien ou résident permanent pour obtenir un permis d’ingénieur en Ontario." },
+    source: "peoApply",
+  },
+  {
+    id: "nppe", mock: "language", required: false,
+    name: { en: "NPPE result (if written)", fr: "Résultat du NPPE (si passé)" },
+    what: { en: "Your result from the National Professional Practice Exam on law and ethics, if you have already written it.", fr: "Votre résultat à l’examen national sur la pratique professionnelle (droit et éthique), si vous l’avez déjà passé." },
+    example: { en: "Example: NPPE result letter showing a pass.", fr: "Exemple : lettre de résultat du NPPE indiquant une réussite." },
+    officialRoute: { en: "PEO receives your NPPE result from the exam provider.", fr: "PEO reçoit votre résultat directement du fournisseur de l’examen." },
+    source: "peoApply",
+  },
+];
+
+const ENG_REQS = [
+  { id: "academic", name: { en: "Engineering degree", fr: "Diplôme en génie" }, result: "confirm", verified: true, source: "peoAcademic",
+    meaning: { en: "Your four-year engineering degree may be on PEO’s Recognized Programs List. If it is, you’ll write confirmatory exams; if not, PEO may assign technical exams.", fr: "Votre diplôme de quatre ans figure peut-être sur la liste des programmes reconnus de PEO. Si oui, vous passerez des examens de confirmation; sinon, PEO peut exiger des examens techniques." } },
+  { id: "experience", name: { en: "Engineering experience (24 months)", fr: "Expérience en génie (24 mois)" }, result: "met", verified: true, source: "peoCba",
+    meaning: { en: "You have over 24 months of engineering experience. Canadian experience is not required. You’ll still need to describe it in the Competency-Based Assessment.", fr: "Vous avez plus de 24 mois d’expérience en génie. L’expérience canadienne n’est pas exigée. Vous devrez tout de même la décrire dans l’évaluation fondée sur les compétences." } },
+  { id: "nppe", name: { en: "Professional practice exam (NPPE)", fr: "Examen de pratique professionnelle (NPPE)" }, result: "action", verified: true, source: "peoApply",
+    meaning: { en: "You need to pass the NPPE on law, ethics and professionalism.", fr: "Vous devez réussir le NPPE sur le droit, l’éthique et le professionnalisme." } },
+  { id: "character", name: { en: "Good character assessment", fr: "Évaluation de la bonne moralité" }, result: "action", verified: true, source: "peoApply",
+    meaning: { en: "Answer PEO’s good character questions as part of your application.", fr: "Répondez aux questions de PEO sur la bonne moralité dans votre demande." } },
+  { id: "identity", name: { en: "Identity", fr: "Identité" }, result: "met", verified: true, source: "peoApply",
+    meaning: { en: "Your ID was uploaded. Citizenship or permanent residence is not required.", fr: "Votre pièce d’identité a été téléversée. La citoyenneté ou la résidence permanente n’est pas exigée." } },
+];
+
+const ENG_STEPS = [
+  { id: "academic", source: "peoAcademic", cost: null, confirmed: false, hard: true,
+    title: { en: "Check if your degree is recognized", fr: "Vérifier si votre diplôme est reconnu" },
+    desc: { en: "PEO needs a four-year engineering degree that is CEAB-accredited or on its Recognized Programs List. Other degrees may need technical exams.", fr: "PEO exige un baccalauréat en génie de quatre ans agréé par le BCAPG ou inscrit à sa liste des programmes reconnus. Les autres diplômes peuvent exiger des examens techniques." },
+    costNote: { en: "Exam fees set by PEO, if exams are assigned", fr: "Droits d’examen fixés par PEO, si des examens sont exigés" },
+    time: { en: "Depends on any exams assigned", fr: "Selon les examens exigés" },
+    hardNote: { en: "If PEO assigns technical exams, this can add several months. Start early.", fr: "Si PEO exige des examens techniques, cela peut ajouter plusieurs mois. Commencez tôt." } },
+  { id: "nppe", source: "peoReport", cost: null, confirmed: false,
+    title: { en: "Write the professional practice exam (NPPE)", fr: "Passer l’examen de pratique professionnelle (NPPE)" },
+    desc: { en: "A national exam on engineering law, ethics and professionalism. PEO now lets you write it before you apply.", fr: "Un examen national sur le droit, l’éthique et le professionnalisme en génie. PEO permet maintenant de le passer avant de présenter une demande." },
+    costNote: { en: "Set by the exam provider", fr: "Fixé par le fournisseur de l’examen" },
+    time: { en: "Book a session online", fr: "Réservez une séance en ligne" } },
+  { id: "cba", source: "peoCba", cost: 0, confirmed: true, changed: true,
+    title: { en: "Describe your experience (Competency-Based Assessment)", fr: "Décrire votre expérience (évaluation fondée sur les compétences)" },
+    desc: { en: "Show at least 24 months of engineering experience by giving examples for each competency. Validators who know your work confirm them.", fr: "Démontrez au moins 24 mois d’expérience en génie en donnant des exemples pour chaque compétence. Des valideurs qui connaissent votre travail les confirment." },
+    costNote: { en: "Part of your application", fr: "Inclus dans votre demande" },
+    time: { en: "Allow time for validators to respond", fr: "Prévoyez du temps pour les valideurs" } },
+  { id: "apply", source: "peoApply", cost: 360, confirmed: true,
+    title: { en: "Apply to PEO and pay the application fee", fr: "Présenter une demande à PEO et payer les droits" },
+    desc: { en: "Submit your online application. PEO checks it is complete, then assesses your education, experience and good character.", fr: "Soumettez votre demande en ligne. PEO vérifie qu’elle est complète, puis évalue votre formation, votre expérience et votre moralité." },
+    costNote: { en: "+ 13% HST ($406.80 total)", fr: "+ TVH de 13 % (406,80 $ au total)" },
+    time: { en: "Completeness check in 10 business days; decision within 90 days", fr: "Vérification en 10 jours ouvrables; décision en 90 jours" } },
+  { id: "character", source: "peoApply", cost: 0, confirmed: true,
+    title: { en: "Complete the good character assessment", fr: "Remplir l’évaluation de la bonne moralité" },
+    desc: { en: "Answer PEO’s good character questions and confirm your identity.", fr: "Répondez aux questions de PEO sur la bonne moralité et confirmez votre identité." },
+    costNote: { en: "No extra fee", fr: "Aucuns droits supplémentaires" },
+    time: { en: "Part of your application", fr: "Inclus dans votre demande" } },
+  { id: "register", source: "peoApply", cost: null, confirmed: false,
+    title: { en: "Pay your registration fee and get your licence", fr: "Payer les droits d’inscription et obtenir votre permis" },
+    desc: { en: "When PEO approves you, pay the registration fee to receive your P.Eng. licence.", fr: "Quand PEO vous approuve, payez les droits d’inscription pour recevoir votre permis d’ingénieur." },
+    costNote: { en: "See PEO’s current fee schedule", fr: "Voir le barème actuel de PEO" },
+    time: { en: "At the end", fr: "À la fin" } },
+];
+
+const ENG_CHANGES = [
+  { id: "peo-experience-2026", stepId: "cba", date: "2026-05-01", effective: "2026-07-01", source: "peoReport",
+    title: { en: "Experience requirement reduced to 24 months", fr: "Exigence d’expérience réduite à 24 mois" },
+    before: { en: "48 months of experience", fr: "48 mois d’expérience" },
+    after: { en: "24 months of experience", fr: "24 mois d’expérience" },
+    summary: { en: "Since July 1, 2026, PEO requires at least 24 months of engineering experience instead of 48, shown through the Competency-Based Assessment.", fr: "Depuis le 1er juillet 2026, PEO exige au moins 24 mois d’expérience en génie au lieu de 48, démontrés par l’évaluation fondée sur les compétences." } },
+];
+
+/* ---------------- Electrician – Construction and Maintenance (309A) ---------------- */
+const ELEC_DOCS = [
+  {
+    id: "hours", mock: "employment", required: true,
+    name: { en: "Proof of work hours", fr: "Preuve des heures de travail" },
+    what: { en: "Letters from employers showing how many hours you worked as an electrician, your dates and your duties.", fr: "Des lettres d’employeurs indiquant vos heures de travail comme électricien, vos dates et vos tâches." },
+    example: { en: "Example: letter on company letterhead – electrician, 2014–2025, about 2,000 hours per year, wiring and maintenance of commercial buildings.", fr: "Exemple : lettre à en-tête de l’entreprise – électricien, 2014–2025, environ 2 000 heures par année, câblage et entretien de bâtiments commerciaux." },
+    officialRoute: { en: "Skilled Trades Ontario needs sufficient and verifiable evidence of your experience and skills.", fr: "Métiers spécialisés Ontario exige des preuves suffisantes et vérifiables de votre expérience et de vos compétences." },
+    source: "stoTea",
+  },
+  {
+    id: "training", mock: "degree", required: true,
+    name: { en: "Trade training or certificates", fr: "Formation ou certificats du métier" },
+    what: { en: "Certificates, diplomas or transcripts from any electrical training you completed.", fr: "Certificats, diplômes ou relevés de toute formation en électricité que vous avez suivie." },
+    example: { en: "Example: vocational diploma in electrical installation, with list of courses.", fr: "Exemple : diplôme professionnel en installation électrique, avec la liste des cours." },
+    officialRoute: { en: "Send these with your Trade Equivalency Assessment application.", fr: "Joignez-les à votre demande d’évaluation de l’équivalence." },
+    source: "stoTea",
+  },
+  {
+    id: "identity", mock: "status", required: true,
+    name: { en: "Proof of identity", fr: "Preuve d’identité" },
+    what: { en: "Government-issued photo ID with your legal name.", fr: "Pièce d’identité avec photo émise par un gouvernement, indiquant votre nom légal." },
+    example: { en: "Example: passport photo page or permanent resident card.", fr: "Exemple : page photo du passeport ou carte de résident permanent." },
+    officialRoute: { en: "Your name must match across all your documents, or include proof of a name change.", fr: "Votre nom doit être identique sur tous vos documents; sinon, joignez une preuve de changement de nom." },
+    source: "stoTea",
+  },
+];
+
+const ELEC_REQS = [
+  { id: "hours", name: { en: "Experience hours (9,000)", fr: "Heures d’expérience (9 000)" }, result: "met", verified: true, source: "stoHours",
+    meaning: { en: "Your letters show more than 9,000 hours as an electrician, which matches the full 309A apprenticeship.", fr: "Vos lettres montrent plus de 9 000 heures comme électricien, ce qui correspond à l’apprentissage complet 309A." } },
+  { id: "skills", name: { en: "Trade skills", fr: "Compétences du métier" }, result: "confirm", verified: false, source: "stoTea",
+    meaning: { en: "Your duties look like the 309A training standard, but Skilled Trades Ontario decides if the evidence is enough.", fr: "Vos tâches semblent correspondre à la norme 309A, mais Métiers spécialisés Ontario décide si les preuves suffisent." } },
+  { id: "tea", name: { en: "Trade Equivalency Assessment", fr: "Évaluation de l’équivalence" }, result: "action", verified: true, source: "stoTea",
+    meaning: { en: "Apply for the assessment to be allowed to write the certifying exam.", fr: "Demandez l’évaluation pour être autorisé à passer l’examen de certification." } },
+  { id: "exam", name: { en: "Certifying exam", fr: "Examen de certification" }, result: "action", verified: true, source: "stoExam",
+    meaning: { en: "A multiple-choice exam. You need at least 70% to pass.", fr: "Un examen à choix multiples. Il faut au moins 70 % pour réussir." } },
+];
+
+const ELEC_STEPS = [
+  { id: "trade", source: "stoHours", cost: 0, confirmed: true,
+    title: { en: "Confirm your trade: Electrician 309A", fr: "Confirmer votre métier : électricien 309A" },
+    desc: { en: "Construction and Maintenance Electrician (309A) is a compulsory trade in Ontario – you need a Certificate of Qualification to work in it. The full program is 9,000 hours.", fr: "Électricien en construction et entretien (309A) est un métier obligatoire en Ontario – il faut un certificat de qualification pour y travailler. Le programme complet est de 9 000 heures." },
+    costNote: { en: "No fee", fr: "Aucuns droits" },
+    time: { en: "Before you apply", fr: "Avant la demande" } },
+  { id: "evidence", source: "stoTea", cost: 0, confirmed: true, hard: true,
+    title: { en: "Gather proof of your hours and skills", fr: "Rassembler la preuve de vos heures et compétences" },
+    desc: { en: "Collect employer letters with your hours and duties, references and any training records.", fr: "Rassemblez des lettres d’employeurs indiquant vos heures et tâches, des références et vos dossiers de formation." },
+    costNote: { en: "No fee", fr: "Aucuns droits" },
+    time: { en: "Depends on your past employers", fr: "Selon vos anciens employeurs" },
+    hardNote: { en: "Evidence must be verifiable. Letters without hours or duties may not be enough.", fr: "Les preuves doivent être vérifiables. Des lettres sans heures ni tâches peuvent ne pas suffire." } },
+  { id: "tea", source: "stoTea", cost: 235, confirmed: true,
+    title: { en: "Apply for a Trade Equivalency Assessment", fr: "Demander une évaluation de l’équivalence" },
+    desc: { en: "Send the application form, your evidence and the fee. If you aren’t approved, you can ask for a reassessment with new evidence.", fr: "Envoyez le formulaire, vos preuves et les droits. Si vous n’êtes pas approuvé, vous pouvez demander une réévaluation avec de nouvelles preuves." },
+    costNote: { en: "+ HST. Reassessment: $100 + HST.", fr: "+ TVH. Réévaluation : 100 $ + TVH." },
+    time: { en: "Varies", fr: "Variable" } },
+  { id: "exam", source: "stoExam", cost: 150, confirmed: true,
+    title: { en: "Book and write the certifying exam", fr: "Réserver et passer l’examen de certification" },
+    desc: { en: "Once approved, book your exam. It is multiple choice and you need at least 70% to pass.", fr: "Une fois approuvé, réservez votre examen. Il est à choix multiples et il faut au moins 70 % pour réussir." },
+    costNote: { en: "+ HST", fr: "+ TVH" },
+    time: { en: "Book online after approval", fr: "Réservation en ligne après l’approbation" } },
+  { id: "cofq", source: "stoCert", cost: null, confirmed: false,
+    title: { en: "Get your Certificate of Qualification", fr: "Obtenir votre certificat de qualification" },
+    desc: { en: "After you pass, pay the certificate fee. In compulsory trades you must renew your certificate regularly.", fr: "Après la réussite, payez les droits du certificat. Dans les métiers obligatoires, il faut renouveler le certificat régulièrement." },
+    costNote: { en: "Set by Skilled Trades Ontario", fr: "Fixé par Métiers spécialisés Ontario" },
+    time: { en: "At the end", fr: "À la fin" } },
+];
+
+/* ---------------- Teacher (Ontario College of Teachers) ---------------- */
+const TEACH_DOCS = [
+  {
+    id: "degree", mock: "degree", required: true,
+    name: { en: "Degree and transcripts", fr: "Diplôme et relevés de notes" },
+    what: { en: "Your postsecondary degree (at least three years) and its transcripts.", fr: "Votre diplôme postsecondaire (au moins trois ans) et ses relevés de notes." },
+    example: { en: "Example: Bachelor of Arts (English), three-year program, with official transcript.", fr: "Exemple : baccalauréat ès arts (anglais), programme de trois ans, avec relevé officiel." },
+    officialRoute: { en: "OCT needs official documents from your institutions. What to send depends on your country.", fr: "L’OEEO exige des documents officiels de vos établissements. Les documents dépendent de votre pays." },
+    source: "octIet",
+  },
+  {
+    id: "teachered", mock: "degree", required: true,
+    name: { en: "Teacher education program records", fr: "Dossier du programme de formation à l’enseignement" },
+    what: { en: "Proof you completed a teacher education program, including courses and practice teaching.", fr: "Preuve que vous avez terminé un programme de formation à l’enseignement, y compris les cours et les stages." },
+    example: { en: "Example: Postgraduate Diploma in Education transcript listing four semesters of study.", fr: "Exemple : relevé d’un diplôme d’études supérieures en éducation sur quatre trimestres." },
+    officialRoute: { en: "OCT requires a four-semester teacher education program.", fr: "L’OEEO exige un programme de formation à l’enseignement de quatre trimestres." },
+    source: "octReq",
+  },
+  {
+    id: "certificate", mock: "licence", required: true,
+    name: { en: "Teaching certificate or licence", fr: "Certificat ou brevet d’enseignement" },
+    what: { en: "Your teaching certificate or licence from where you trained, if one is issued there.", fr: "Votre certificat ou brevet d’enseignement du pays de formation, s’il y en a un." },
+    example: { en: "Example: Registered Teacher certificate issued by your country’s education authority.", fr: "Exemple : certificat d’enseignant inscrit délivré par l’autorité scolaire de votre pays." },
+    officialRoute: { en: "Check OCT’s country-specific page for exactly what to send.", fr: "Consultez la page de l’OEEO pour votre pays afin de savoir quoi envoyer." },
+    source: "octIet",
+  },
+  {
+    id: "language", mock: "language", required: false,
+    name: { en: "Language test results (if needed)", fr: "Résultats d’un test de langue (au besoin)" },
+    what: { en: "Only needed if your teacher education was not in English or French.", fr: "Seulement si votre formation à l’enseignement n’était pas en anglais ou en français." },
+    example: { en: "Example: IELTS Academic – overall 6.5, with 6 in reading, listening and writing and 6.5 in speaking.", fr: "Exemple : IELTS Academic – total 6,5, avec 6 en lecture, écoute et écriture et 6,5 à l’oral." },
+    officialRoute: { en: "The test provider must send results directly to OCT. Most results are valid for two years.", fr: "Le fournisseur du test doit envoyer les résultats directement à l’OEEO. La plupart sont valides deux ans." },
+    source: "octLang",
+  },
+  {
+    id: "police", mock: "police", required: true,
+    name: { en: "Canadian criminal record check", fr: "Vérification canadienne du casier judiciaire" },
+    what: { en: "A Canadian criminal record check, no older than six months.", fr: "Une vérification canadienne du casier judiciaire datant de moins de six mois." },
+    example: { en: "Example: criminal record check from your local police service, issued last month.", fr: "Exemple : vérification du casier judiciaire du service de police local, délivrée le mois dernier." },
+    officialRoute: { en: "OCT needs the report in its original format – screenshots or photos are not accepted.", fr: "L’OEEO exige le rapport dans son format original – les captures d’écran ou photos ne sont pas acceptées." },
+    source: "octCrc",
+  },
+];
+
+const TEACH_REQS = [
+  { id: "degree", name: { en: "Postsecondary degree (3+ years)", fr: "Diplôme postsecondaire (3 ans ou plus)" }, result: "met", verified: true, source: "octReq",
+    meaning: { en: "Your degree is at least three years long.", fr: "Votre diplôme est d’au moins trois ans." } },
+  { id: "teachered", name: { en: "Teacher education (4 semesters)", fr: "Formation à l’enseignement (4 trimestres)" }, result: "confirm", verified: false, source: "octReq",
+    meaning: { en: "Your program looks like four semesters, but OCT checks the length and content of each program.", fr: "Votre programme semble compter quatre trimestres, mais l’OEEO vérifie la durée et le contenu de chaque programme." } },
+  { id: "language", name: { en: "English or French proficiency", fr: "Maîtrise de l’anglais ou du français" }, result: "met", verified: true, source: "octLang",
+    meaning: { en: "Your teacher education was in English, so you likely don’t need a test.", fr: "Votre formation était en anglais; vous n’avez probablement pas besoin de test." } },
+  { id: "police", name: { en: "Criminal record check", fr: "Vérification du casier judiciaire" }, result: "action", verified: true, source: "octCrc",
+    meaning: { en: "Get a Canadian check no older than six months.", fr: "Obtenez une vérification canadienne de moins de six mois." } },
+  { id: "sapp", name: { en: "Sexual Abuse Prevention Program", fr: "Programme de prévention des agressions sexuelles" }, result: "action", verified: true, source: "octSapp",
+    meaning: { en: "Required before you can be certified.", fr: "Obligatoire avant la certification." } },
+];
+
+const TEACH_STEPS = [
+  { id: "check", source: "octReq", cost: 0, confirmed: true,
+    title: { en: "Check that your education qualifies", fr: "Vérifier que votre formation est admissible" },
+    desc: { en: "You need a postsecondary degree of at least three years and a four-semester teacher education program.", fr: "Il faut un diplôme postsecondaire d’au moins trois ans et un programme de formation à l’enseignement de quatre trimestres." },
+    costNote: { en: "No fee", fr: "Aucuns droits" },
+    time: { en: "Before you apply", fr: "Avant la demande" } },
+  { id: "apply", source: "octFees", cost: 362, confirmed: true, changed: true,
+    title: { en: "Apply online and pay the fees", fr: "Présenter une demande en ligne et payer les droits" },
+    desc: { en: "Create your application and pay the registration and evaluation fees. Your application stays open for one year.", fr: "Créez votre demande et payez les droits d’inscription et d’évaluation. Votre demande reste ouverte un an." },
+    costNote: { en: "$140 registration + $222 evaluation", fr: "140 $ d’inscription + 222 $ d’évaluation" },
+    time: { en: "Application valid for 1 year", fr: "Demande valide un an" } },
+  { id: "records", source: "octIet", cost: null, confirmed: false, hard: true,
+    title: { en: "Have your schools send your records", fr: "Faire envoyer vos dossiers par vos établissements" },
+    desc: { en: "Ask your university and teacher education program to send official records. Check OCT’s page for your country.", fr: "Demandez à votre université et à votre programme de formation d’envoyer vos dossiers officiels. Consultez la page de l’OEEO pour votre pays." },
+    costNote: { en: "Set by your institutions", fr: "Fixé par vos établissements" },
+    time: { en: "Must arrive within your 1-year window", fr: "Doivent arriver dans le délai d’un an" },
+    hardNote: { en: "Getting documents from schools abroad is often the slowest part. OCT runs info sessions on how to get them.", fr: "Obtenir des documents d’écoles à l’étranger est souvent l’étape la plus lente. L’OEEO offre des séances d’information à ce sujet." } },
+  { id: "language", source: "octLang", cost: null, confirmed: true,
+    title: { en: "Prove English or French proficiency (if needed)", fr: "Prouver votre maîtrise de l’anglais ou du français (au besoin)" },
+    desc: { en: "Only if your teacher education was not in English or French. IELTS Academic needs 6.5 overall.", fr: "Seulement si votre formation n’était pas en anglais ou en français. L’IELTS Academic exige 6,5 au total." },
+    costNote: { en: "Set by the test provider", fr: "Fixé par le fournisseur du test" },
+    time: { en: "Results valid 2 years", fr: "Résultats valides 2 ans" } },
+  { id: "police", source: "octCrc", cost: null, confirmed: true,
+    title: { en: "Get a Canadian criminal record check", fr: "Obtenir une vérification canadienne du casier judiciaire" },
+    desc: { en: "It must be less than six months old and in its original format.", fr: "Elle doit dater de moins de six mois et être dans son format original." },
+    costNote: { en: "Set by the police service", fr: "Fixé par le service de police" },
+    time: { en: "Valid for 6 months", fr: "Valide 6 mois" } },
+  { id: "sapp", source: "octSapp", cost: null, confirmed: false,
+    title: { en: "Complete the Sexual Abuse Prevention Program", fr: "Suivre le Programme de prévention des agressions sexuelles" },
+    desc: { en: "A required program you finish before certification.", fr: "Un programme obligatoire à terminer avant la certification." },
+    costNote: { en: "Check with OCT", fr: "À vérifier auprès de l’OEEO" },
+    time: { en: "Before certification", fr: "Avant la certification" } },
+  { id: "decision", source: "octReq", cost: 200, confirmed: true,
+    title: { en: "Get your decision and pay membership", fr: "Recevoir la décision et payer la cotisation" },
+    desc: { en: "OCT replies within 60 days of a complete application. Once certified, you pay an annual membership fee.", fr: "L’OEEO répond dans les 60 jours suivant une demande complète. Une fois certifié, vous payez une cotisation annuelle." },
+    costNote: { en: "Annual membership fee", fr: "Cotisation annuelle" },
+    time: { en: "Within 60 days of a complete application", fr: "Dans les 60 jours suivant une demande complète" } },
+];
+
+const TEACH_CHANGES = [
+  { id: "oct-fees-2024", stepId: "apply", date: "2023-12-01", effective: "2024-01-02", source: "octUpdate",
+    title: { en: "New application fees and decision timeline", fr: "Nouveaux droits de demande et délai de décision" },
+    before: { en: "Annual membership fee paid when applying", fr: "Cotisation annuelle payée à la demande" },
+    after: { en: "$362 registration + evaluation; membership after certification", fr: "362 $ d’inscription + évaluation; cotisation après la certification" },
+    summary: { en: "Since January 2, 2024, teachers educated outside Ontario pay a $140 registration fee and a $222 evaluation fee when applying, and the annual membership fee only after certification.", fr: "Depuis le 2 janvier 2024, le personnel enseignant formé hors de l’Ontario paie 140 $ d’inscription et 222 $ d’évaluation à la demande, et la cotisation annuelle seulement après la certification." } },
+];
+
+/* ---------------- Registry ---------------- */
+const PATHWAYS = {
+  rn: {
+    id: "rn",
+    label: { en: "Registered Nurse (RN)", fr: "Infirmière ou infirmier autorisé (IA)" },
+    goal: { en: "become a Registered Nurse in Ontario", fr: "devenir infirmière ou infirmier autorisé en Ontario" },
+    reg: { en: "CNO", fr: "l’OIIO" },
+    regName: { en: "College of Nurses of Ontario", fr: "Ordre des infirmières et infirmiers de l’Ontario" },
+    guide: "cnoGuide",
+    totalTime: { en: "About 12 months", fr: "Environ 12 mois" },
+    totalTimeNote: { en: "CNO guideline; your time may differ", fr: "Délai indicatif de l’OIIO; le vôtre peut varier" },
+    mockTitle: "Bachelor of Nursing (Honours)",
+    docs: RN_DOCS, reqs: RN_REQS, steps: RN_STEPS, changes: RN_CHANGES,
+  },
+  peng: {
+    id: "peng",
+    label: { en: "Professional Engineer (P.Eng.)", fr: "Ingénieur ou ingénieure (P.Eng.)" },
+    goal: { en: "become a licensed Professional Engineer in Ontario", fr: "devenir ingénieur titulaire d’un permis en Ontario" },
+    reg: { en: "PEO", fr: "PEO" },
+    regName: { en: "Professional Engineers Ontario", fr: "Ordre des ingénieurs de l’Ontario (PEO)" },
+    guide: "peoApply",
+    totalTime: { en: "About 3 months after applying", fr: "Environ 3 mois après la demande" },
+    totalTimeNote: { en: "PEO target once your application is complete; exams can add time", fr: "Délai visé par PEO une fois la demande complète; les examens peuvent l’allonger" },
+    mockTitle: "Bachelor of Engineering (Civil)",
+    docs: ENG_DOCS, reqs: ENG_REQS, steps: ENG_STEPS, changes: ENG_CHANGES,
+  },
+  elec309a: {
+    id: "elec309a",
+    label: { en: "Electrician – Construction and Maintenance (309A)", fr: "Électricien ou électricienne – construction et entretien (309A)" },
+    goal: { en: "become a certified 309A electrician in Ontario", fr: "devenir électricien certifié 309A en Ontario" },
+    reg: { en: "Skilled Trades Ontario", fr: "Métiers spécialisés Ontario" },
+    regName: { en: "Skilled Trades Ontario", fr: "Métiers spécialisés Ontario" },
+    guide: "stoTea",
+    totalTime: { en: "Varies", fr: "Variable" },
+    totalTimeNote: { en: "Mostly depends on gathering proof of your hours", fr: "Dépend surtout de la preuve de vos heures" },
+    mockTitle: "Diploma in Electrical Installation",
+    docs: ELEC_DOCS, reqs: ELEC_REQS, steps: ELEC_STEPS, changes: [],
+  },
+  teacher: {
+    id: "teacher",
+    label: { en: "Teacher (Kindergarten to Grade 12)", fr: "Enseignant ou enseignante (maternelle à la 12e année)" },
+    goal: { en: "become an Ontario Certified Teacher", fr: "devenir membre certifié de l’Ordre des enseignantes et des enseignants de l’Ontario" },
+    reg: { en: "OCT", fr: "l’OEEO" },
+    regName: { en: "Ontario College of Teachers", fr: "Ordre des enseignantes et des enseignants de l’Ontario" },
+    guide: "octIet",
+    totalTime: { en: "Within 60 days of a complete application", fr: "Dans les 60 jours suivant une demande complète" },
+    totalTimeNote: { en: "Getting documents from abroad usually takes longer", fr: "Obtenir les documents de l’étranger prend souvent plus de temps" },
+    mockTitle: "Postgraduate Diploma in Education",
+    docs: TEACH_DOCS, reqs: TEACH_REQS, steps: TEACH_STEPS, changes: TEACH_CHANGES,
+  },
+};
+
+/* Regulated professions shown in search as "coming soon" (no pathway yet). */
+const COMING_SOON = [
+  { en: "Physician", fr: "Médecin" },
+  { en: "Pharmacist", fr: "Pharmacien ou pharmacienne" },
+  { en: "Dentist", fr: "Dentiste" },
+  { en: "Physiotherapist", fr: "Physiothérapeute" },
+  { en: "Registered Practical Nurse (RPN)", fr: "Infirmière ou infirmier auxiliaire autorisé (IAA)" },
+  { en: "Chartered Professional Accountant (CPA)", fr: "Comptable professionnel agréé (CPA)" },
+  { en: "Architect", fr: "Architecte" },
+  { en: "Lawyer", fr: "Avocat ou avocate" },
+  { en: "Social Worker", fr: "Travailleur ou travailleuse social" },
+  { en: "Early Childhood Educator", fr: "Éducatrice ou éducateur de la petite enfance" },
+  { en: "Plumber", fr: "Plombier ou plombière" },
+  { en: "Automotive Service Technician", fr: "Technicien ou technicienne d’entretien automobile" },
+];
+
+GLOSSARY.push(
+  { term: { en: "P.Eng. / PEO", fr: "P.Eng. / PEO" }, def: { en: "Professional Engineer licence, issued in Ontario by Professional Engineers Ontario (PEO).", fr: "Permis d’ingénieur délivré en Ontario par Professional Engineers Ontario (PEO)." } },
+  { term: { en: "NPPE", fr: "NPPE" }, def: { en: "National Professional Practice Exam – an exam on engineering law, ethics and professionalism.", fr: "Examen national sur la pratique professionnelle – droit, éthique et professionnalisme en génie." } },
+  { term: { en: "Competency-Based Assessment (CBA)", fr: "Évaluation fondée sur les compétences" }, def: { en: "A way to show your work experience by giving examples for each skill area, confirmed by people who know your work.", fr: "Une façon de démontrer votre expérience en donnant des exemples pour chaque compétence, confirmés par des personnes qui connaissent votre travail." } },
+  { term: { en: "Trade Equivalency Assessment", fr: "Évaluation de l’équivalence" }, def: { en: "A review of your trade experience by Skilled Trades Ontario. If approved, you can write the certifying exam.", fr: "Un examen de votre expérience par Métiers spécialisés Ontario. Si elle est approuvée, vous pouvez passer l’examen de certification." } },
+  { term: { en: "Certificate of Qualification (C of Q)", fr: "Certificat de qualification" }, def: { en: "The official document that shows you can work in a skilled trade in Ontario. Required in compulsory trades.", fr: "Le document officiel qui atteste que vous pouvez travailler dans un métier spécialisé en Ontario. Obligatoire pour les métiers obligatoires." } },
+  { term: { en: "Compulsory trade", fr: "Métier obligatoire" }, def: { en: "A trade where you must hold a certificate (or be a registered apprentice) to work legally.", fr: "Un métier pour lequel il faut un certificat (ou être apprenti inscrit) pour travailler légalement." } },
+  { term: { en: "OCT", fr: "OEEO (OCT)" }, def: { en: "Ontario College of Teachers – certifies teachers for Ontario’s publicly funded schools.", fr: "Ordre des enseignantes et des enseignants de l’Ontario – certifie le personnel enseignant des écoles publiques de l’Ontario." } },
+);

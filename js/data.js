@@ -67,13 +67,89 @@ const SOURCES = {
     url: "https://www.wes.org/evaluations-and-fees/education/instructions-for-the-candidates-for-registration-with-the-college-of-nurses-of-ontario/",
     org: "World Education Services",
   },
+  peoApply: {
+    name: { en: "PEO – Become a professional engineer", fr: "PEO – Devenir ingénieur" },
+    url: "https://peo.on.ca/licence-applications/become-professional-engineer",
+    org: "Professional Engineers Ontario",
+  },
+  peoAcademic: {
+    name: { en: "PEO – Application process FAQ (academic requirement)", fr: "PEO – FAQ sur la demande (exigence scolaire)" },
+    url: "https://www.peo.on.ca/knowledge-centre/frequently-asked-questions/application-process",
+    org: "Professional Engineers Ontario",
+  },
+  peoCba: {
+    name: { en: "PEO – Competency-based assessment FAQ", fr: "PEO – FAQ sur l’évaluation fondée sur les compétences" },
+    url: "https://www.peo.on.ca/knowledge-centre/frequently-asked-questions/cba-experience",
+    org: "Professional Engineers Ontario",
+  },
+  peoReport: {
+    name: { en: "PEO – 2025 Fair Registration Practices Report", fr: "PEO – Rapport 2025 sur les pratiques d’inscription équitables" },
+    url: "https://www.peo.on.ca/sites/default/files/2026-05/2025-frp-report.pdf",
+    org: "Professional Engineers Ontario",
+  },
+  stoTea: {
+    name: { en: "Skilled Trades Ontario – Trade Equivalency Assessment", fr: "Métiers spécialisés Ontario – Évaluation de l’équivalence" },
+    url: "https://www.skilledtradesontario.ca/trade-equivalency/",
+    org: "Skilled Trades Ontario",
+  },
+  stoHours: {
+    name: { en: "Skilled Trades Ontario – Apprenticeship programs chart", fr: "Métiers spécialisés Ontario – Tableau des programmes d’apprentissage" },
+    url: "https://www.skilledtradesontario.ca/wp-content/uploads/2026/08/Apprenticeship-Programs-Chart-EN.pdf",
+    org: "Skilled Trades Ontario",
+  },
+  stoExam: {
+    name: { en: "Ontario.ca – Certifying exam and fee", fr: "Ontario.ca – Examen de certification et droits" },
+    url: "https://www.ontario.ca/page/finish-apprenticeship",
+    org: "Government of Ontario",
+  },
+  stoCert: {
+    name: { en: "Skilled Trades Ontario – Certification", fr: "Métiers spécialisés Ontario – Certification" },
+    url: "https://skilledtradesontario.ca/certification",
+    org: "Skilled Trades Ontario",
+  },
+  octReq: {
+    name: { en: "OCT – Requirements to become a teacher", fr: "OEEO – Exigences pour devenir enseignant" },
+    url: "https://oct.ca/becoming-a-teacher/requirements",
+    org: "Ontario College of Teachers",
+  },
+  octIet: {
+    name: { en: "OCT – Internationally educated teachers", fr: "OEEO – Personnel enseignant formé à l’étranger" },
+    url: "https://www.oct.ca/becoming-a-teacher/internationally-educated-teachers",
+    org: "Ontario College of Teachers",
+  },
+  octLang: {
+    name: { en: "OCT – Language requirements", fr: "OEEO – Exigences linguistiques" },
+    url: "https://www.oct.ca/en-ca/becoming-a-teacher/requirements/language-requirements",
+    org: "Ontario College of Teachers",
+  },
+  octCrc: {
+    name: { en: "OCT – Criminal record check", fr: "OEEO – Vérification du casier judiciaire" },
+    url: "https://www.oct.ca/en-ca/becoming-a-teacher/requirements/criminal-record-check",
+    org: "Ontario College of Teachers",
+  },
+  octSapp: {
+    name: { en: "OCT – Sexual Abuse Prevention Program", fr: "OEEO – Programme de prévention des agressions sexuelles" },
+    url: "https://www.oct.ca/en-ca/becoming-a-teacher/requirements/sexual-abuse-prevention-program",
+    org: "Ontario College of Teachers",
+  },
+  octFees: {
+    name: { en: "OCT – Membership and other fees", fr: "OEEO – Cotisation et autres droits" },
+    url: "https://oct.ca/en/members/college-fees",
+    org: "Ontario College of Teachers",
+  },
+  octUpdate: {
+    name: { en: "OCT – Update for new applicants (Jan 2024)", fr: "OEEO – Mise à jour pour les candidats (janv. 2024)" },
+    url: "https://oct.ca/public/media/announcements/important-update-for-new-college-applicants",
+    org: "Ontario College of Teachers",
+  },
 };
 
 /* Documents the user uploads for the PRELIMINARY assessment in this app.
  * officialRoute explains how CNO wants the real document delivered. */
-const DOCUMENTS = [
+const RN_DOCS = [
   {
     id: "education",
+    mock: "degree",
     required: true,
     name: { en: "Nursing degree and transcripts", fr: "Diplôme en sciences infirmières et relevés de notes" },
     what: {
@@ -92,6 +168,7 @@ const DOCUMENTS = [
   },
   {
     id: "license",
+    mock: "licence",
     required: true,
     name: { en: "Current nursing registration", fr: "Inscription actuelle comme infirmière" },
     what: {
@@ -110,6 +187,7 @@ const DOCUMENTS = [
   },
   {
     id: "practice",
+    mock: "employment",
     required: true,
     name: { en: "Proof of recent nursing work", fr: "Preuve de travail infirmier récent" },
     what: {
@@ -128,6 +206,7 @@ const DOCUMENTS = [
   },
   {
     id: "language",
+    mock: "language",
     required: false,
     name: { en: "Language test results", fr: "Résultats d’un test de langue" },
     what: {
@@ -146,6 +225,7 @@ const DOCUMENTS = [
   },
   {
     id: "police",
+    mock: "police",
     required: true,
     name: { en: "Police criminal record check", fr: "Vérification du casier judiciaire" },
     what: {
@@ -164,6 +244,7 @@ const DOCUMENTS = [
   },
   {
     id: "status",
+    mock: "status",
     required: true,
     name: { en: "Proof of immigration status", fr: "Preuve de statut d’immigration" },
     what: {
@@ -186,7 +267,7 @@ const DOCUMENTS = [
  * result: met | action | confirm
  * verified: true = we confirmed the requirement against the official source;
  *           false = "Check with CNO" (FR9) */
-const REQUIREMENTS = [
+const RN_REQS = [
   {
     id: "education",
     name: { en: "Nursing education", fr: "Formation infirmière" },
@@ -280,7 +361,7 @@ const REQUIREMENTS = [
 /* Ordered pathway (FR2) with cost and time for each step (FR4/FR5).
  * cost: number in CAD before tax, or null when the provider sets it.
  * costNote / timeNote: shown under the value. confirmed: FR9 badge. */
-const PLAN_STEPS = [
+const RN_STEPS = [
   {
     id: "eca",
     title: { en: "Get your education assessed", fr: "Faire évaluer votre formation" },
@@ -289,7 +370,8 @@ const PLAN_STEPS = [
       fr: "Commandez une évaluation auprès d’un fournisseur approuvé par l’OIIO et ajoutez l’OIIO comme destinataire.",
     },
     cost: 175,
-    costNote: { en: "From $175 + HST (WES). ICES: $200 per credential.", fr: "À partir de 175 $ + TVH (WES). ICES : 200 $ par diplôme." },
+    costFrom: true,
+    costNote: { en: "+ HST with WES. ICES: $200 per credential.", fr: "+ TVH avec WES. ICES : 200 $ par diplôme." },
     time: { en: "Varies by provider", fr: "Variable selon le fournisseur" },
     confirmed: false,
     hard: true,
@@ -307,7 +389,7 @@ const PLAN_STEPS = [
       fr: "Créez votre compte OIIO, commencez une demande et payez les droits non remboursables. L’OIIO commence dès qu’elle reçoit les droits et l’évaluation.",
     },
     cost: 433,
-    costNote: { en: "$433 + 13% HST", fr: "433 $ + TVH de 13 %" },
+    costNote: { en: "+ 13% HST, non-refundable", fr: "+ TVH de 13 %, non remboursable" },
     time: { en: "About 12 months for CNO to finish (guideline only)", fr: "Environ 12 mois pour l’OIIO (à titre indicatif)" },
     confirmed: true,
     source: "cnoGuide",
@@ -364,7 +446,7 @@ const PLAN_STEPS = [
       fr: "Un examen en ligne sur le droit et les normes infirmières en Ontario. Disponible après votre demande.",
     },
     cost: 40,
-    costNote: { en: "$40 + 13% HST", fr: "40 $ + TVH de 13 %" },
+    costNote: { en: "+ 13% HST", fr: "+ TVH de 13 %" },
     time: { en: "Online, at your own pace", fr: "En ligne, à votre rythme" },
     confirmed: true,
     source: "cnoJuris",
@@ -377,7 +459,7 @@ const PLAN_STEPS = [
       fr: "Inscrivez-vous auprès du fournisseur de l’examen quand l’OIIO confirme votre admissibilité, puis réservez un centre d’examen.",
     },
     cost: 360,
-    costNote: { en: "$360 + tax if you register before Feb 1, 2027. $570 after.", fr: "360 $ + taxes si vous vous inscrivez avant le 1er février 2027. 570 $ ensuite." },
+    costNote: { en: "+ tax if you register before Feb 1, 2027. $570 after.", fr: "+ taxes si vous vous inscrivez avant le 1er février 2027. 570 $ ensuite." },
     time: { en: "Book after CNO confirms eligibility", fr: "À réserver après la confirmation de l’OIIO" },
     confirmed: true,
     changed: true,
@@ -409,7 +491,7 @@ const PLAN_STEPS = [
       fr: "Quand l’OIIO vous approuve, payez les droits d’inscription initiaux. Des droits annuels maintiennent votre inscription.",
     },
     cost: 69,
-    costNote: { en: "$69 + HST. Then $368 + HST each year.", fr: "69 $ + TVH. Puis 368 $ + TVH chaque année." },
+    costNote: { en: "+ HST. Then $368 + HST each year.", fr: "+ TVH. Puis 368 $ + TVH chaque année." },
     time: { en: "At the end", fr: "À la fin" },
     confirmed: true,
     source: "cnoFees",
@@ -417,7 +499,7 @@ const PLAN_STEPS = [
 ];
 
 /* Change history for requirements (FR8 / DR3) */
-const CHANGES = [
+const RN_CHANGES = [
   {
     id: "nclex-fee-2027",
     stepId: "nclex",
@@ -462,11 +544,11 @@ const GLOSSARY = [
 const FAQ = [
   {
     q: { en: "Is this assessment official?", fr: "Cette évaluation est-elle officielle?" },
-    a: { en: "No. NextStep Canada gives you a preliminary picture so you can plan. Only CNO makes the final decision, so always confirm with CNO before you submit anything.", fr: "Non. NextStep Canada vous donne un portrait préliminaire pour planifier. Seule l’OIIO prend la décision finale; vérifiez toujours auprès d’elle avant de soumettre quoi que ce soit." },
+    a: { en: "No. NextStep Canada gives you a preliminary picture so you can plan. Only the regulator for your profession makes the final decision, so always confirm with them before you submit anything.", fr: "Non. NextStep Canada vous donne un portrait préliminaire pour planifier. Seul l’organisme de réglementation de votre profession prend la décision finale; vérifiez toujours auprès de lui avant de soumettre quoi que ce soit." },
   },
   {
     q: { en: "Where does your information come from?", fr: "D’où viennent vos informations?" },
-    a: { en: "Every requirement links to the official page it came from and shows the date we last checked it. Items marked “Check with CNO” could not be fully confirmed.", fr: "Chaque exigence renvoie à la page officielle d’où elle provient et indique la date de notre dernière vérification. Les éléments « À vérifier auprès de l’OIIO » n’ont pas pu être entièrement confirmés." },
+    a: { en: "Every requirement links to the official page it came from and shows the date we last checked it. Items marked “Check with regulator” could not be fully confirmed.", fr: "Chaque exigence renvoie à la page officielle d’où elle provient et indique la date de notre dernière vérification. Les éléments « À confirmer auprès de l’organisme » n’ont pas pu être entièrement confirmés." },
   },
   {
     q: { en: "Can someone help me with my plan?", fr: "Quelqu’un peut-il m’aider avec mon plan?" },
@@ -478,7 +560,7 @@ const FAQ = [
   },
   {
     q: { en: "Do you support other professions and provinces?", fr: "Couvrez-vous d’autres professions et provinces?" },
-    a: { en: "This version has a full pathway for registered nurses in Ontario. Other professions and provinces are coming soon.", fr: "Cette version offre un parcours complet pour les infirmières autorisées en Ontario. D’autres professions et provinces arriveront bientôt." },
+    a: { en: "This version has full pathways in Ontario for registered nurses, professional engineers, construction and maintenance electricians, and teachers. More regulated professions and other provinces are coming soon.", fr: "Cette version offre des parcours complets en Ontario pour les infirmières et infirmiers autorisés, les ingénieurs, les électriciens en construction et entretien et le personnel enseignant. D’autres professions réglementées et provinces arriveront bientôt." },
   },
 ];
 

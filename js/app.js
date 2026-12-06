@@ -52,6 +52,10 @@
   function t(key, vars) {
     let s = (STRINGS[state.lang] && STRINGS[state.lang][key]) ?? STRINGS.en[key] ?? key;
     if (vars) Object.keys(vars).forEach((k) => { s = s.replace("{" + k + "}", vars[k]); });
+    if (s.indexOf("{") > -1 && typeof PATHWAYS !== "undefined") {
+      const pw = PW();
+      s = s.replace(/\{reg\}/g, L(pw.reg)).replace(/\{goal\}/g, L(pw.goal)).replace(/\{prof\}/g, L(pw.label));
+    }
     return s;
   }
   const L = (obj) => (obj ? obj[state.lang] ?? obj.en : "");
@@ -69,6 +73,15 @@
     return state.lang === "fr" ? `${s} $` : `$${s}`;
   }
   function todayISO() { return new Date().toISOString().slice(0, 10); }
+  /* Current pathway (profession) */
+  let PW_OVERRIDE = null; // used while rendering a shared plan or the public preview
+  function PW(id) { return PATHWAYS[id || PW_OVERRIDE || (state.profile && state.profile.profession) || "rn"] || PATHWAYS.rn; }
+  function profLabel(id) { return L(PW(id).label); }
+  function regShort(id) { return L(PW(id).reg); }
+  function forText(id, country) {
+    const c = country || (state.profile && state.profile.country);
+    return `${profLabel(id)} · Ontario${c ? " · " + t("trainedIn") + " " + opt("country", c) : ""}`;
+  }
   function opt(list, v) { const o = OPTIONS[list].find((x) => x.v === v); return o ? o[state.lang] : ""; }
   function initials(name) { return (name || "?").split(/\s+/).map((p) => p[0]).slice(0, 2).join("").toUpperCase(); }
   function firstName() { return (state.user && state.user.name.split(" ")[0]) || ""; }
@@ -149,13 +162,14 @@
     if (state.assessment === "review") return 2;
     return 4;
   }
-  function stepper(current) {
+  function stepper(current, profileDone) {
     const reach = maxReachable();
     return `<p class="step-mobile">${t("stepOf", { n: current + 1 })} · ${t(FLOW[current].key)}</p>
     <ol class="stepper" aria-label="${t("progress")}">
       ${FLOW.map((f, i) => {
-        const cls = i < current ? "done" : i === current ? "current" : "";
-        const inner = `<span class="circle">${i < current ? I.check : i + 1}</span><span class="lbl">${t(f.key)}</span>`;
+        const isDone = i < current || (profileDone && i === 0);
+        const cls = isDone ? "done" : i === current ? "current" : "";
+        const inner = `<span class="circle">${isDone ? I.check : i + 1}</span><span class="lbl">${t(f.key)}</span>`;
         const link = i <= reach && i !== current;
         return `<li class="${cls}" ${i === current ? 'aria-current="step"' : ""}>${link ? `<a href="#/${f.route}">${inner}</a>` : inner}</li>`;
       }).join("")}
@@ -169,8 +183,8 @@
     if (state.assessment === "ready") {
       items.push({ id: "report-ready", title: t("statusReadyTitle"), body: t("statusReadyLead", { name: firstName() }), date: state.submittedAt, href: "#/report" });
     }
-    if (state.assessment !== "none") {
-      const c = CHANGES[0];
+    const c = PW().changes[0];
+    if (state.assessment !== "none" && c) {
       items.push({ id: c.id, title: L(c.title), body: L(c.summary), date: c.date, href: "#/plan?focus=" + c.stepId });
     }
     return items;
@@ -194,7 +208,7 @@
         <a class="brand" href="#/" aria-label="NextStep Canada – home">${logoSvg()}<span class="brand-name">NextStep <span>Canada</span></span></a>
         <nav class="main-nav" id="main-nav" aria-label="Main">${nav}</nav>
         <div class="header-tools">
-          <div class="lang-toggle" role="group" aria-label="${t("langLabel")}">
+          <div class="lang-toggle head-lang" role="group" aria-label="${t("langLabel")}">
             <button type="button" data-action="lang" data-lang="en" aria-pressed="${state.lang === "en"}" lang="en">EN</button>
             <button type="button" data-action="lang" data-lang="fr" aria-pressed="${state.lang === "fr"}" lang="fr">FR</button>
           </div>
@@ -224,6 +238,9 @@
           <button type="button" class="icon-btn menu-toggle" data-action="toggle-nav" aria-controls="main-nav" aria-expanded="false" aria-label="${t("menu")}">${I.menu}</button>
         </div>
       </div>`;
+    $("#main-nav").insertAdjacentHTML("beforeend", `<div class="lang-toggle nav-lang" role="group" aria-label="${t("langLabel")}">
+            <button type="button" data-action="lang" data-lang="en" aria-pressed="${state.lang === "en"}" lang="en">English</button>
+            <button type="button" data-action="lang" data-lang="fr" aria-pressed="${state.lang === "fr"}" lang="fr">Français</button></div>`);
     if (!signed) {
       // put sign in inside mobile nav too
       $("#main-nav").insertAdjacentHTML("beforeend", `<a href="#/signin" class="mobile-only">${t("signIn")}</a>`);
@@ -249,7 +266,7 @@
   const views = {};
 
   views.home = () => {
-    const sample = PLAN_STEPS.slice(0, 4);
+    const sample = PATHWAYS.rn.steps.slice(0, 4);
     return `
     <section class="hero">
       <div class="container hero-inner">
@@ -258,12 +275,12 @@
           <p class="lead">${t("heroLead")}</p>
           <div class="actions">
             <a class="btn btn-primary btn-lg" href="${state.signedIn ? (state.profile ? "#/documents" : "#/profile") : "#/register"}">${t("startCta")}${I.arrowR}</a>
-            ${state.signedIn ? "" : `<a class="btn btn-secondary btn-lg" href="#/signin">${t("signIn")}</a>`}
+            <a class="btn btn-secondary btn-lg" href="#/pathway">${t("previewSteps")}</a>
           </div>
           <p class="hero-note">${I.info}${t("currentNote")}</p>
         </div>
         <div class="hero-card" aria-hidden="true">
-          <h3>${t("navPlan")} · ${opt("profession", "rn")} · Ontario</h3>
+          <h3>${t("exampleLabel")}: ${esc(profLabel("rn"))} · Ontario</h3>
           ${sample.map((s, i) => `<div class="mini-step"><span class="num ${i === 0 ? "done" : ""}">${i === 0 ? "✓" : i + 1}</span><span>${esc(L(s.title))}</span><span class="amt">${s.cost ? money(s.cost) : s.cost === 0 ? "—" : "…"}</span></div>`).join("")}
         </div>
       </div>
@@ -288,7 +305,9 @@
     return `<aside class="aside-card">
       <h2>${t("beforeTitle")}</h2>
       <p class="small">${t("beforeLead")}</p>
-      <ul class="small">${DOCUMENTS.map((d) => `<li>${esc(L(d.name))}${d.required ? "" : ` <span class="muted">(${t("optional").toLowerCase()})</span>`}</li>`).join("")}</ul>
+      <ul class="small">${state.profile
+        ? PW().docs.map((d) => `<li>${esc(L(d.name))}${d.required ? "" : ` <span class="muted">(${t("optional").toLowerCase()})</span>`}</li>`).join("")
+        : ["genDoc1", "genDoc2", "genDoc3", "genDoc4", "genDoc5"].map((k) => `<li>${t(k)}</li>`).join("")}</ul>
     </aside>`;
   }
 
@@ -336,24 +355,51 @@
       </div>
     </div>`;
 
+  function profOptions() {
+    const sup = Object.values(PATHWAYS).map((p) => `<option value="${esc(L(p.label))}"></option>`).join("");
+    const soon = COMING_SOON.map((c) => `<option value="${esc(L(c))} – ${esc(t("comingSoon"))}"></option>`).join("");
+    return sup + soon;
+  }
+  function matchProfession(text) {
+    const v = (text || "").trim().toLowerCase();
+    if (!v) return { status: "empty" };
+    for (const p of Object.values(PATHWAYS)) {
+      if ([p.label.en, p.label.fr].some((x) => x.toLowerCase() === v)) return { status: "ok", id: p.id };
+    }
+    const soon = COMING_SOON.find((c) => [c.en, c.fr].some((x) => v.startsWith(x.toLowerCase())));
+    if (soon) return { status: "soon", name: L(soon) };
+    return { status: "unknown" };
+  }
+  function doneChecks(pid, done) {
+    return PATHWAYS[pid].steps.map((s) => `<label class="check"><input type="checkbox" name="done" value="${s.id}" ${done.includes(s.id) ? "checked" : ""}> <span>${esc(L(s.title))}</span></label>`).join("");
+  }
+
   views.profile = () => {
     const p = state.profile || {};
-    const sel = (name, list) => `<select id="p-${name}" name="${name}" required><option value="">${t("choose")}</option>${OPTIONS[list].map((o) => `<option value="${o.v}" ${p[name] === o.v ? "selected" : ""}>${esc(o[state.lang])}</option>`).join("")}</select>`;
-    const done = p.done || [];
-    const cb = (v, key) => `<label class="check"><input type="checkbox" name="done" value="${v}" ${done.includes(v) ? "checked" : ""}> <span>${t(key)}</span></label>`;
-    const limited = p.profession && (p.profession !== "rn" || (p.province && p.province !== "on"));
+    const pid = p.profession && PATHWAYS[p.profession] ? p.profession : null;
+    const countrySel = `<select id="p-country" name="country" required><option value="">${t("choose")}</option>${OPTIONS.country.map((o) => `<option value="${o.v}" ${p.country === o.v ? "selected" : ""}>${esc(o[state.lang])}</option>`).join("")}</select>`;
+    const provSel = `<select id="p-province" name="province" aria-describedby="prov-hint">${OPTIONS.province.map((o) => o.v === "on"
+      ? `<option value="on" selected>${esc(o[state.lang])}</option>`
+      : `<option value="${o.v}" disabled>${esc(o[state.lang])} – ${esc(t("comingSoon"))}</option>`).join("")}</select>`;
     return `
     <div class="container page narrow">
       ${stepper(0)}
       <div class="card">
         <div class="page-head"><h1>${t("profileTitle")}</h1><p>${t("profileLead")}</p></div>
         <form id="profile-form" novalidate>
-          <div class="field"><label for="p-profession">${t("profession")}</label>${sel("profession", "profession")}</div>
-          <div class="form-row">
-            <div class="field"><label for="p-country">${t("country")}</label>${sel("country", "country")}</div>
-            <div class="field"><label for="p-province">${t("province")}</label>${sel("province", "province")}</div>
+          <div class="field">
+            <label for="p-profession">${t("profession")}</label>
+            <p class="hint" id="prof-hint">${t("professionHint")}</p>
+            <div class="search-wrap">${I.search}<input id="p-profession" name="profession" type="text" list="prof-list" autocomplete="off" aria-describedby="prof-hint" placeholder="${esc(t("professionPh"))}" value="${pid ? esc(profLabel(pid)) : ""}"></div>
+            <datalist id="prof-list">${profOptions()}</datalist>
+            <div class="prof-chips" role="group" aria-label="${esc(t("available"))}"><span class="small muted">${t("available")}:</span>
+              ${Object.values(PATHWAYS).map((x) => `<button type="button" class="chip" data-action="pick-prof" data-prof="${x.id}" aria-pressed="${pid === x.id}">${esc(L(x.label))}</button>`).join("")}</div>
           </div>
-          <div id="limited-slot">${limited ? `<div class="alert alert-warn">${I.alert}<p>${t("limited")}</p></div>` : ""}</div>
+          <div id="prof-msg"></div>
+          <div class="form-row">
+            <div class="field"><label for="p-country">${t("country")}</label>${countrySel}</div>
+            <div class="field"><label for="p-province">${t("province")}</label>${provSel}<p class="hint small" id="prov-hint" style="margin-top:6px">${t("ontarioOnly")}</p></div>
+          </div>
           <div class="form-row">
             <fieldset><legend>${t("location")}</legend>
               <div class="radio-row">
@@ -363,9 +409,10 @@
             </fieldset>
             <div class="field"><label for="p-year">${t("yearLicensed")} <span class="muted small">(${t("optional").toLowerCase()})</span></label><input id="p-year" name="yearLicensed" type="number" min="1960" max="2026" inputmode="numeric" value="${esc(p.yearLicensed || "")}"></div>
           </div>
-          <fieldset><legend>${t("doneTitle")}</legend><p class="hint small muted">${t("doneHint")}</p>
-            ${cb("eca", "doneEca")}${cb("language", "doneLang")}${cb("police", "donePolice")}${cb("nclex", "doneNclex")}
+          <fieldset id="done-set" ${pid ? "" : "hidden"}><legend>${t("doneTitle")}</legend><p class="hint small muted">${t("doneHint")}</p>
+            <div id="done-list">${pid ? doneChecks(pid, p.done || []) : ""}</div>
           </fieldset>
+          ${state.assessment !== "none" ? `<p class="small muted">${I.info} ${t("profChangeNote")}</p>` : ""}
           <div class="actions">
             ${backBtn(state.assessment !== "none" ? "#/plan" : "#/")}
             <span class="spacer"></span>
@@ -377,7 +424,7 @@
   };
 
   views.documents = () => {
-    const req = DOCUMENTS.filter((d) => d.required);
+    const req = PW().docs.filter((d) => d.required);
     const doneReq = req.filter((d) => state.docs[d.id]).length;
     const pct = Math.round((doneReq / req.length) * 100);
     return `
@@ -389,7 +436,7 @@
         <button type="button" class="btn btn-ghost btn-sm no-print" data-action="sample-all">${t("useSample")} (demo)</button></div>
       <div id="doc-error"></div>
       <div class="doc-list">
-        ${DOCUMENTS.map((d) => docCard(d)).join("")}
+        ${PW().docs.map((d) => docCard(d)).join("")}
       </div>
       <p class="small muted" style="margin-top:12px">${t("formats")}</p>
       <div class="actions">
@@ -462,8 +509,8 @@
   let reportFilter = "all";
   views.report = () => {
     const counts = { met: 0, action: 0, confirm: 0 };
-    REQUIREMENTS.forEach((r) => counts[r.result]++);
-    const rows = REQUIREMENTS.filter((r) => reportFilter === "all" || r.result === reportFilter);
+    PW().reqs.forEach((r) => counts[r.result]++);
+    const rows = PW().reqs.filter((r) => reportFilter === "all" || r.result === reportFilter);
     const statBtn = (k, label, icon) => `<button type="button" class="stat ${k}" data-action="filter" data-filter="${k}" aria-pressed="${reportFilter === k}"><span class="ic">${icon}</span><span><span class="n">${counts[k]}</span><br><span class="small">${label}</span></span></button>`;
     return `
     <div class="container page">
@@ -505,10 +552,10 @@
 
   function stepStatus(id) { return (state.plan[id] && state.plan[id].status) || "not"; }
   function planCounts() {
-    const done = PLAN_STEPS.filter((s) => stepStatus(s.id) === "done").length;
-    return { done, total: PLAN_STEPS.length };
+    const done = PW().steps.filter((s) => stepStatus(s.id) === "done").length;
+    return { done, total: PW().steps.length };
   }
-  function knownTotal() { return PLAN_STEPS.reduce((sum, s) => sum + (s.cost || 0), 0); }
+  function knownTotal() { return PW().steps.reduce((sum, s) => sum + (s.cost || 0), 0); }
 
   const openDetails = new Set();
   views.plan = (q) => {
@@ -516,16 +563,15 @@
       return `<div class="container page narrow">${stepper(Math.min(maxReachable(), 2))}<div class="card"><h1>${t("planTitle")}</h1><p class="muted">${t("statusLead", { name: firstName() })}</p><div class="actions"><a class="btn btn-primary" href="#/${FLOW[maxReachable()].route}">${t("continue")}${I.arrowR}</a></div></div></div>`;
     }
     const { done, total } = planCounts();
-    const change = CHANGES[0];
-    const showBanner = !state.dismissed.includes(change.id);
+    const change = (PW().changes[0]);
+    const showBanner = change && !state.dismissed.includes(change.id);
     if (q.focus) openDetails.add(q.focus);
     return `
     <div class="container page">
       ${stepper(4)}
-      <div class="print-only"><strong>NextStep Canada – ${t("planTitle")}</strong><br>${esc(state.user.name)} · ${t("sharedFor")} · ${fmtDate(todayISO())}</div>
+      <div class="print-only"><strong>NextStep Canada – ${t("planTitle")}</strong><br>${esc(state.user.name)} · ${esc(forText())} · ${fmtDate(todayISO())}</div>
       <div class="page-head" style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-end">
         <div><h1>${t("planTitle")}</h1><p style="margin:0">${t("planLead")}</p></div>
-        <span class="save-ind" id="save-ind" aria-live="polite">${I.check}${t("planSaved")}</span>
       </div>
       ${showBanner ? `
       <section class="change-banner" aria-labelledby="chg-title">
@@ -544,12 +590,12 @@
       <div class="grid-3">
         <div class="summary-card"><div class="k">${t("progress")}</div><div class="v" id="plan-count">${done}/${total}</div><div class="bar"><span id="plan-bar" style="width:${Math.round((done / total) * 100)}%"></span></div></div>
         <div class="summary-card"><div class="k">${t("totalCost")}</div><div class="v">${money(knownTotal())}</div><div class="small muted">${t("totalCostNote")}</div></div>
-        <div class="summary-card"><div class="k">${t("totalTime")}</div><div class="v">${t("totalTimeVal")}</div><div class="small muted">${t("totalTimeNote")}</div></div>
+        <div class="summary-card"><div class="k">${t("totalTime")}</div><div class="v">${L(PW().totalTime)}</div><div class="small muted">${L(PW().totalTimeNote)}</div></div>
       </div>
       <ol class="steps">
-        ${PLAN_STEPS.map((s, i) => planStep(s, i)).join("")}
+        ${PW().steps.map((s, i) => planStep(s, i)).join("")}
       </ol>
-      <div class="alert alert-info" style="margin-top:20px">${I.info}<p>${t("remindCno")} <a href="${SOURCES.cnoGuide.url}" target="_blank" rel="noopener">${t("remindCnoLink")}</a></p></div>
+      <div class="alert alert-info" style="margin-top:20px">${I.info}<p>${t("remindCno")} <a href="${SOURCES[PW().guide].url}" target="_blank" rel="noopener">${t("remindCnoLink")}</a></p></div>
       <div class="actions">
         ${backBtn("#/report", t("stepReport"))}
         <span class="spacer"></span>
@@ -563,8 +609,8 @@
     const st = stepStatus(s.id);
     const due = (state.plan[s.id] && state.plan[s.id].due) || "";
     const open = openDetails.has(s.id);
-    const hist = CHANGES.filter((c) => c.stepId === s.id);
-    const cost = s.cost === null ? t("providerSet") : s.cost === 0 ? t("free") : money(s.cost);
+    const hist = PW().changes.filter((c) => c.stepId === s.id);
+    const cost = s.cost === null ? t("providerSet") : s.cost === 0 ? t("free") : (s.costFrom ? t("from") + " " : "") + money(s.cost);
     return `
     <li class="step ${st === "done" ? "is-complete" : st === "progress" ? "is-progress" : ""}" id="step-${s.id}">
       <div class="step-num" aria-hidden="true">${st === "done" ? I.check : i + 1}</div>
@@ -587,6 +633,7 @@
             </select></div>
           <div class="meta-block"><label for="due-${s.id}">${t("dueLabel")}</label><input type="date" id="due-${s.id}" data-action="step-due" data-step="${s.id}" value="${esc(due)}"></div>
         </div>
+        <p class="step-saved" id="saved-${s.id}" role="status" aria-live="polite"></p>
         <button type="button" class="link-btn small no-print" style="margin-top:10px" data-action="toggle-details" data-step="${s.id}" aria-expanded="${open}" aria-controls="more-${s.id}">${open ? t("hideDetails") : t("showDetails")}</button>
         <div class="step-more" id="more-${s.id}" ${open ? "" : "hidden"}>
           ${s.hard ? `<div class="hurdle-note">${I.alert}<span>${esc(L(s.hardNote))}</span></div>` : ""}
@@ -600,8 +647,8 @@
   /* --- Share --- */
   let shareOpts = { c: 1, p: 1, s: 1 };
   function shareUrl() {
-    const payload = { n: state.user ? state.user.name : "", st: {}, o: shareOpts };
-    PLAN_STEPS.forEach((s) => { payload.st[s.id] = stepStatus(s.id); });
+    const payload = { n: state.user ? state.user.name : "", p: PW().id, c: state.profile && state.profile.country, st: {}, o: shareOpts };
+    PW().steps.forEach((s) => { payload.st[s.id] = stepStatus(s.id); });
     const enc = btoa(unescape(encodeURIComponent(JSON.stringify(payload)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
     return location.origin + location.pathname + "#/shared?d=" + enc;
   }
@@ -643,34 +690,38 @@
       data = JSON.parse(decodeURIComponent(escape(atob(b64))));
     } catch (e) { data = null; }
     if (!data) return views.notfound();
+    PW_OVERRIDE = PATHWAYS[data.p] ? data.p : "rn";
+    try { return sharedView(data); } finally { PW_OVERRIDE = null; }
+  };
+  function sharedView(data) {
     const o = data.o || { c: 1, p: 1, s: 1 };
     const stLabel = { not: t("notStarted"), progress: t("inProgress"), done: t("complete") };
     const doneN = Object.values(data.st || {}).filter((v) => v === "done").length;
     return `
     <div class="shared-banner"><div class="container"><span>${I.eye} <strong>${t("sharedBanner")}</strong> · ${t("sharedBy", { name: esc(data.n) })}</span><a class="btn btn-sm" style="background:#fff;color:var(--ink)" href="#/register">${t("sharedCta")}</a></div></div>
     <div class="container page">
-      <div class="page-head"><h1>${t("planTitle")} – ${esc(data.n)}</h1><p>${t("sharedFor")}</p></div>
+      <div class="page-head"><h1>${t("planTitle")} – ${esc(data.n)}</h1><p>${esc(forText(null, data.c))}</p></div>
       <div class="grid-3">
-        ${o.p ? `<div class="summary-card"><div class="k">${t("progress")}</div><div class="v">${doneN}/${PLAN_STEPS.length}</div><div class="bar"><span style="width:${Math.round((doneN / PLAN_STEPS.length) * 100)}%"></span></div></div>` : ""}
+        ${o.p ? `<div class="summary-card"><div class="k">${t("progress")}</div><div class="v">${doneN}/${PW().steps.length}</div><div class="bar"><span style="width:${Math.round((doneN / PW().steps.length) * 100)}%"></span></div></div>` : ""}
         ${o.c ? `<div class="summary-card"><div class="k">${t("totalCost")}</div><div class="v">${money(knownTotal())}</div><div class="small muted">${t("totalCostNote")}</div></div>
-        <div class="summary-card"><div class="k">${t("totalTime")}</div><div class="v">${t("totalTimeVal")}</div><div class="small muted">${t("totalTimeNote")}</div></div>` : ""}
+        <div class="summary-card"><div class="k">${t("totalTime")}</div><div class="v">${L(PW().totalTime)}</div><div class="small muted">${L(PW().totalTimeNote)}</div></div>` : ""}
       </div>
       <ol class="steps">
-        ${PLAN_STEPS.map((s, i) => {
+        ${PW().steps.map((s, i) => {
           const st = (data.st && data.st[s.id]) || "not";
           return `<li class="step ${o.p && st === "done" ? "is-complete" : ""}">
             <div class="step-num">${o.p && st === "done" ? I.check : i + 1}</div>
             <div class="step-body">
               <div class="step-head"><h2 class="step-title">${esc(L(s.title))}</h2>${o.p ? `<span class="badge badge-neutral">${stLabel[st]}</span>` : ""}${s.changed ? `<span class="badge badge-change">${I.trend}${t("changedBadge")}</span>` : ""}</div>
               <p class="step-desc">${esc(L(s.desc))}</p>
-              ${o.c ? `<p class="small" style="margin:0 0 6px"><strong>${t("costLabel")}:</strong> ${esc(L(s.costNote))} · <strong>${t("timeLabel")}:</strong> ${esc(L(s.time))}</p>` : ""}
+              ${o.c ? `<p class="small" style="margin:0 0 6px"><strong>${t("costLabel")}:</strong> ${s.cost ? (s.costFrom ? t("from") + " " : "") + money(s.cost) + " " : ""}${esc(L(s.costNote))} · <strong>${t("timeLabel")}:</strong> ${esc(L(s.time))}</p>` : ""}
               ${o.s ? sourceHtml(s.source) : ""}
             </div></li>`;
         }).join("")}
       </ol>
-      <div class="alert alert-info" style="margin-top:20px">${I.info}<p>${t("remindCno")} <a href="${SOURCES.cnoGuide.url}" target="_blank" rel="noopener">${t("remindCnoLink")}</a></p></div>
+      <div class="alert alert-info" style="margin-top:20px">${I.info}<p>${t("remindCno")} <a href="${SOURCES[PW().guide].url}" target="_blank" rel="noopener">${t("remindCnoLink")}</a></p></div>
     </div>`;
-  };
+  }
 
   views.settings = () => {
     const n = state.notif;
@@ -706,7 +757,7 @@
 
   let helpTab = "faq";
   views.help = () => {
-    const tab = (k, key) => `<button type="button" role="tab" id="tab-${k}" aria-controls="panel-${k}" aria-selected="${helpTab === k}" data-action="tab" data-tab="${k}">${t(key)}</button>`;
+    const tab = (k, key) => `<button type="button" role="tab" id="tab-${k}" aria-controls="panel-${k}" aria-selected="${helpTab === k}" tabindex="${helpTab === k ? 0 : -1}" data-action="tab" data-tab="${k}">${t(key)}</button>`;
     return `
     <div class="container page narrow">
       <div class="page-head"><h1>${t("helpTitle")}</h1><p>${t("helpLead")}</p></div>
@@ -725,7 +776,7 @@
         ${helpTab === "report" ? `
           <p class="muted">${t("reportLeadForm")}</p>
           <form id="outdated-form" novalidate>
-            <div class="field"><label for="o-item">${t("whichItem")}</label><select id="o-item">${PLAN_STEPS.map((s) => `<option>${esc(L(s.title))}</option>`).join("")}</select></div>
+            <div class="field"><label for="o-item">${t("whichItem")}</label><select id="o-item">${PW().steps.map((s) => `<option>${esc(L(s.title))}</option>`).join("")}</select></div>
             <div class="field"><label for="o-what">${t("whatsWrong")}</label><textarea id="o-what"></textarea></div>
             <button class="btn btn-primary" type="submit">${t("submit")}</button>
           </form>` : ""}
@@ -734,11 +785,56 @@
     </div>`;
   };
 
+  /* Pathway preview: the ordered steps, first organization and costs, shown before any documents (UR1/UR2). */
+  let previewProf = "rn";
+  views.pathway = () => {
+    const p = state.signedIn && state.profile;
+    if (!p) PW_OVERRIDE = previewProf;
+    try { return pathwayView(p); } finally { PW_OVERRIDE = null; }
+  };
+  function pathwayView(p) {
+    const who = p ? forText() : `${profLabel()} · Ontario`;
+    const first = PW().steps[0];
+    const costTxt = (s) => (s.cost === null ? t("providerSet") : s.cost === 0 ? t("free") : (s.costFrom ? t("from") + " " : "") + money(s.cost));
+    return `
+    <div class="container page">
+      ${p ? stepper(1) : ""}
+      <div class="page-head"><p class="eyebrow">${t("pathEyebrow")}</p><h1>${t("pathTitle")}</h1><p>${esc(who)}</p></div>
+      ${p ? "" : `<div class="field" style="max-width:420px"><label for="pv-prof">${t("showPathFor")}</label>
+        <select id="pv-prof" data-action="pathway-prof">${Object.values(PATHWAYS).map((x) => `<option value="${x.id}" ${x.id === previewProf ? "selected" : ""}>${esc(L(x.label))}</option>`).join("")}</select></div>`}
+      <section class="start-here" aria-labelledby="start-title">
+        <span class="badge badge-start">${I.flag}${t("startHere")}</span>
+        <h2 id="start-title">${esc(L(first.title))}</h2>
+        <p>${esc(L(first.desc))}</p>
+        ${sourceHtml(first.source)}
+      </section>
+      <div class="grid-3" style="margin-top:16px">
+        <div class="summary-card"><div class="k">${t("stepsLabel")}</div><div class="v">${PW().steps.length}</div><div class="small muted">${t("inOrder")}</div></div>
+        <div class="summary-card"><div class="k">${t("totalCost")}</div><div class="v">${money(knownTotal())}</div><div class="small muted">${t("totalCostNote")}</div></div>
+        <div class="summary-card"><div class="k">${t("totalTime")}</div><div class="v">${L(PW().totalTime)}</div><div class="small muted">${L(PW().totalTimeNote)}</div></div>
+      </div>
+      <ol class="path-list">
+        ${PW().steps.map((s, i) => `<li class="${i === 0 ? "is-first" : ""}"><span class="step-num" aria-hidden="true">${i + 1}</span>
+          <div class="path-body"><h3>${esc(L(s.title))}${s.changed ? ` <span class="badge badge-change">${I.trend}${t("changedBadge")}</span>` : ""}</h3>
+          <p class="small muted">${esc(L(s.time))}</p></div>
+          <div class="path-cost">${costTxt(s)}</div></li>`).join("")}
+      </ol>
+      <div class="alert alert-info" style="margin-top:20px">${I.info}<p>${t("pathNextDesc")}</p></div>
+      <div class="actions">
+        ${p ? backBtn("#/profile") : backBtn("#/")}
+        <span class="spacer"></span>
+        ${p ? `<a class="btn btn-primary" href="#/documents">${t("continueDocs")}${I.arrowR}</a>`
+            : state.signedIn ? `<a class="btn btn-primary" href="#/profile">${t("continue")}${I.arrowR}</a>`
+            : `<a class="btn btn-primary" href="#/register">${t("createToSave")}${I.arrowR}</a>`}
+      </div>
+    </div>`;
+  }
+
   views.notfound = () => `<div class="container page narrow"><div class="card"><h1>${t("notFound")}</h1><a class="btn btn-primary" href="#/">${t("goHome")}</a></div></div>`;
 
   /* ---------------- Router ---------------- */
   const AUTH = ["profile", "documents", "status", "report", "plan", "share", "settings"];
-  const TITLES = { home: "", register: "createTitle", signin: "signInTitle", profile: "stepProfile", documents: "docsTitle", status: "stepReview", report: "reportTitle", plan: "planTitle", share: "shareTitle", shared: "sharedBanner", settings: "settingsTitle", help: "helpTitle" };
+  const TITLES = { pathway: "pathTitle", home: "", register: "createTitle", signin: "signInTitle", profile: "stepProfile", documents: "docsTitle", status: "stepReview", report: "reportTitle", plan: "planTitle", share: "shareTitle", shared: "sharedBanner", settings: "settingsTitle", help: "helpTitle" };
 
   function parseHash() {
     const h = location.hash.replace(/^#\/?/, "");
@@ -803,6 +899,12 @@
     const m = $("#modal");
     if (m.showModal) m.showModal(); else m.setAttribute("open", "");
   }
+  function confirmDialog(title, body, confirmLabel, action) {
+    openModal(title, `<p>${esc(body)}</p>
+      <div class="actions" style="margin-top:16px"><button type="button" class="btn btn-secondary" data-action="close-modal" id="confirm-cancel">${t("cancel")}</button><span class="spacer"></span>
+      <button type="button" class="btn btn-danger" data-action="${action}">${esc(confirmLabel)}</button></div>`);
+    setTimeout(() => { const c = document.getElementById("confirm-cancel"); if (c) c.focus(); }, 30);
+  }
   function closeModal() { const m = $("#modal"); if (m.close) m.close(); else m.removeAttribute("open"); }
 
   /* ---------------- Form helpers ---------------- */
@@ -824,17 +926,15 @@
 
   function afterSignIn() {
     if (!state.profile) return "#/profile";
-    if (state.assessment === "none") return "#/documents";
+    if (state.assessment === "none") return "#/pathway";
     if (state.assessment === "review") return "#/status";
     return "#/plan";
   }
 
   function applyProfileToPlan(done) {
-    const map = { eca: "eca", language: "language", police: "police", nclex: "nclex" };
-    Object.keys(map).forEach((k) => {
-      const id = map[k];
-      state.plan[id] = state.plan[id] || { status: "not", due: "" };
-      if (done.includes(k)) state.plan[id].status = "done";
+    PW().steps.forEach((st) => {
+      state.plan[st.id] = state.plan[st.id] || { status: "not", due: "" };
+      if (done.includes(st.id)) state.plan[st.id].status = "done";
     });
   }
 
@@ -883,19 +983,25 @@
 
     if (form.id === "profile-form") {
       const fd = new FormData(form);
+      const m = matchProfession(fd.get("profession"));
       let ok = true;
-      ["profession", "country", "province"].forEach((k) => {
-        if (!fd.get(k)) { setError($("#p-" + k), t("errChoose")); ok = false; }
-      });
+      if (m.status !== "ok") {
+        $("#prof-msg").innerHTML = "";
+        setError($("#p-profession"), m.status === "soon" ? t("profSoon", { name: m.name }) : m.status === "empty" ? t("errChoose") : t("profUnknown"));
+        ok = false;
+      }
+      if (!fd.get("country")) { setError($("#p-country"), t("errChoose")); ok = false; }
       if (!ok) { $("[aria-invalid]", form).focus(); return; }
+      const changed = state.profile && state.profile.profession && state.profile.profession !== m.id;
+      if (changed) { state.docs = {}; state.assessment = "none"; state.submittedAt = null; state.plan = {}; reportFilter = "all"; openDetails.clear(); }
       state.profile = {
-        profession: fd.get("profession"), country: fd.get("country"), province: fd.get("province"),
+        profession: m.id, country: fd.get("country"), province: "on",
         location: fd.get("location"), yearLicensed: fd.get("yearLicensed"), done: fd.getAll("done"),
       };
       applyProfileToPlan(state.profile.done);
       save();
-      toast(t("saved"));
-      location.hash = state.assessment === "ready" ? "#/plan" : state.assessment === "review" ? "#/status" : "#/documents";
+      toast(changed ? t("profChanged") : t("saved"));
+      location.hash = state.assessment === "ready" ? "#/plan" : state.assessment === "review" ? "#/status" : "#/pathway";
     }
 
     if (form.id === "settings-form") {
@@ -968,9 +1074,16 @@
       case "read-notif": closeMenus(); break;
       case "signout":
         state.signedIn = false; save(); location.hash = "#/"; toast(t("signOut")); break;
-      case "reset": {
+      case "reset":
+        confirmDialog(t("resetTitle"), t("resetBody"), t("resetConfirm"), "do-reset");
+        break;
+      case "do-reset": {
+        closeModal();
         const lang = state.lang; state = defaultState(); state.lang = lang; Object.keys(files).forEach((k) => delete files[k]); try { localStorage.removeItem(FILE_KEY); } catch (err) { /* ignore */ }
         reportFilter = "all"; openDetails.clear(); save(); location.hash = "#/"; render(); toast(t("resetDone")); break;
+      }
+      case "pick-prof": {
+        const inp = $("#p-profession"); inp.value = L(PATHWAYS[el.dataset.prof].label); profFeedback(); break;
       }
       case "demo-fill":
         $("#s-email").value = DEMO_USER.email; $("#s-pass").value = "demo-password"; clearErrors($("#signin-form")); break;
@@ -988,24 +1101,29 @@
         break;
       }
       case "sample": addSample(el.dataset.doc); break;
-      case "sample-all": DOCUMENTS.forEach((d) => { if (!state.docs[d.id]) addSample(d.id, true); }); render(); break;
+      case "sample-all": PW().docs.forEach((d) => { if (!state.docs[d.id]) addSample(d.id, true); }); render(); break;
       case "preview": previewDoc(el.dataset.doc); break;
       case "close-modal": closeModal(); break;
       case "save-exit": save(); toast(t("saved")); location.hash = "#/"; break;
       case "submit-docs": {
-        const missing = DOCUMENTS.filter((d) => d.required && !state.docs[d.id]);
+        const missing = PW().docs.filter((d) => d.required && !state.docs[d.id]);
         if (missing.length) {
           $("#doc-error").innerHTML = `<div class="alert alert-danger" role="alert">${I.alert}<div><p><strong>${t("missingDocs")}</strong></p><p>${missing.map((d) => `<a href="#doc-${d.id}" data-action="jump-doc" data-doc="${d.id}">${esc(L(d.name))}</a>`).join(" · ")}</p></div></div>`;
           $("#doc-error").scrollIntoView({ behavior: "smooth", block: "center" });
           return;
         }
+        if (state.assessment === "ready") { confirmDialog(t("resubmitTitle"), t("resubmitBody"), t("resubmitConfirm"), "do-submit"); break; }
         state.assessment = "review"; state.submittedAt = new Date().toISOString(); save();
         location.hash = "#/status"; break;
       }
+      case "do-submit":
+        closeModal();
+        state.assessment = "review"; state.submittedAt = new Date().toISOString(); save();
+        location.hash = "#/status"; break;
       case "jump-doc": e.preventDefault(); { const d = document.getElementById("doc-" + el.dataset.doc); d.scrollIntoView({ behavior: "smooth", block: "center" }); const lbl = $("label.btn", d); if (lbl) setTimeout(() => document.getElementById("file-" + el.dataset.doc).focus(), 300); } break;
       case "skip-ahead":
         state.assessment = "ready";
-        PLAN_STEPS.forEach((s) => { state.plan[s.id] = state.plan[s.id] || { status: "not", due: "" }; });
+        PW().steps.forEach((s) => { state.plan[s.id] = state.plan[s.id] || { status: "not", due: "" }; });
         save(); render(); toast(t("statusReadyTitle")); break;
       case "filter": reportFilter = el.dataset.filter === reportFilter && el.classList.contains("stat") ? "all" : el.dataset.filter; render(); break;
       case "print": case "print-plan":
@@ -1055,12 +1173,15 @@
       const st = state.plan[id].status;
       li.classList.toggle("is-complete", st === "done");
       li.classList.toggle("is-progress", st === "progress");
-      const idx = PLAN_STEPS.findIndex((s) => s.id === id);
+      const idx = PW().steps.findIndex((s) => s.id === id);
       $(".step-num", li).innerHTML = st === "done" ? I.check : idx + 1;
       const { done, total } = planCounts();
       $("#plan-count").textContent = `${done}/${total}`;
       $("#plan-bar").style.width = Math.round((done / total) * 100) + "%";
-      const ind = $("#save-ind"); ind.style.opacity = 0; setTimeout(() => (ind.style.opacity = 1), 120);
+      const ind = document.getElementById("saved-" + id);
+      ind.innerHTML = `${I.check} ${t("savedField", { field: el.dataset.action === "step-status" ? t("statusLabel") : t("dueLabel") })}`;
+      ind.classList.remove("show"); void ind.offsetWidth; ind.classList.add("show");
+      clearTimeout(ind._t); ind._t = setTimeout(() => ind.classList.remove("show"), 2600);
       return;
     }
     if (el.dataset.action === "share-opt") {
@@ -1068,18 +1189,31 @@
       $("#share-link").value = shareUrl();
       return;
     }
-    if (el.form && el.form.id === "profile-form" && (el.name === "profession" || el.name === "province")) {
-      const prof = $("#p-profession").value, prov = $("#p-province").value;
-      const limited = prof && (prof !== "rn" || (prov && prov !== "on"));
-      $("#limited-slot").innerHTML = limited ? `<div class="alert alert-warn" role="status">${I.alert}<p>${t("limited")}</p></div>` : "";
-    }
+    if (el.id === "p-profession") profFeedback();
+    if (el.id === "pv-prof") { previewProf = el.value; render(); const n = $("#pv-prof"); if (n) n.focus(); }
     if (el.form && el.form.id === "settings-form" && el.name === "sms") {
       $("#phone-field").hidden = !el.checked;
       if (el.checked) $("#n-phone").focus();
     }
   });
 
+  function profFeedback() {
+    const inp = $("#p-profession"); if (!inp) return;
+    const m = matchProfession(inp.value);
+    const msg = $("#prof-msg");
+    const field = inp.closest(".field"); field.classList.remove("has-error"); $$(".error-msg", field).forEach((x) => x.remove()); inp.removeAttribute("aria-invalid");
+    $$('[data-action="pick-prof"]').forEach((b) => b.setAttribute("aria-pressed", String(m.status === "ok" && b.dataset.prof === m.id)));
+    if (m.status === "ok") {
+      msg.innerHTML = `<div class="alert alert-success" role="status">${I.check}<p>${t("profOk", { reg: L(PATHWAYS[m.id].regName) })}</p></div>`;
+      const prev = $$('#done-list input:checked').map((c) => c.value);
+      $("#done-list").innerHTML = doneChecks(m.id, prev); $("#done-set").hidden = false;
+    } else if (m.status === "soon") {
+      msg.innerHTML = `<div class="alert alert-warn" role="status">${I.alert}<p>${t("profSoon", { name: m.name })}</p></div>`;
+      $("#done-set").hidden = true;
+    } else { msg.innerHTML = ""; $("#done-set").hidden = true; }
+  }
   document.addEventListener("input", (e) => {
+    if (e.target.id === "p-profession") profFeedback();
     if (e.target.id === "g-search") {
       const v = e.target.value.trim().toLowerCase();
       $$("#gloss > div").forEach((d) => { d.hidden = v && !d.dataset.term.includes(v); });
@@ -1087,6 +1221,15 @@
   });
 
   document.addEventListener("keydown", (e) => {
+    const tab = e.target.closest && e.target.closest('[role="tab"]');
+    if (tab && ["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) {
+      e.preventDefault();
+      const tabs = $$('[role="tab"]');
+      let i = tabs.indexOf(tab);
+      i = e.key === "Home" ? 0 : e.key === "End" ? tabs.length - 1 : (i + (e.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length;
+      helpTab = tabs[i].dataset.tab; render(); document.getElementById("tab-" + helpTab).focus();
+      return;
+    }
     if (e.key === "Escape") { closeMenus(); const nav = $("#main-nav"); if (nav) nav.classList.remove("open"); }
   });
 
@@ -1116,10 +1259,10 @@
     }
     save();
     rerenderDoc(id);
-    toast(`${L(DOCUMENTS.find((d) => d.id === id).name)} – ${t("uploadedOn", { date: fmtDate(todayISO()) })}`);
+    toast(`${L(PW().docs.find((d) => d.id === id).name)} – ${t("uploadedOn", { date: fmtDate(todayISO()) })}`);
   }
   function addSample(id, silent) {
-    const d = DOCUMENTS.find((x) => x.id === id);
+    const d = PW().docs.find((x) => x.id === id);
     state.docs[id] = { fileName: id + "-sample.pdf", date: todayISO(), sample: true, type: "application/pdf" };
     delete files[id];
     storeFile(id, null);
@@ -1127,19 +1270,19 @@
     if (!silent) { rerenderDoc(id); toast(`${L(d.name)} – ${t("uploadedOn", { date: fmtDate(todayISO()) })}`); }
   }
   function rerenderDoc(id) {
-    const d = DOCUMENTS.find((x) => x.id === id);
+    const d = PW().docs.find((x) => x.id === id);
     const card = document.getElementById("doc-" + id);
     const wasOpen = $("details", card).open;
     card.outerHTML = docCard(d);
     if (wasOpen) $("#doc-" + id + " details").open = true;
-    const req = DOCUMENTS.filter((x) => x.required);
+    const req = PW().docs.filter((x) => x.required);
     const n = req.filter((x) => state.docs[x.id]).length;
     $("#doc-count").textContent = t("uploadedCount", { n, total: req.length });
     $(".progress-line .bar span").style.width = Math.round((n / req.length) * 100) + "%";
-    if (!DOCUMENTS.some((x) => x.required && !state.docs[x.id])) $("#doc-error").innerHTML = "";
+    if (!PW().docs.some((x) => x.required && !state.docs[x.id])) $("#doc-error").innerHTML = "";
   }
   function previewDoc(id) {
-    const d = DOCUMENTS.find((x) => x.id === id);
+    const d = PW().docs.find((x) => x.id === id);
     const meta = state.docs[id];
     const f = files[id];
     const stored = storedFiles()[id];
@@ -1220,34 +1363,39 @@
   /* Mock documents shown when previewing a sample file. Issuers are fictional and every page is marked SAMPLE. */
   function sampleDoc(id) {
     const name = state.user ? esc(state.user.name) : "Winnie Cheung";
+    const pw = PW();
+    const d = pw.docs.find((x) => x.id === id) || {};
     const row = (k, v) => `<tr><th>${k}</th><td>${v}</td></tr>`;
+    const head = (seal, org, sub) => `<div class="mock-head"><div class="mock-seal">${seal}</div><div><div class="mock-org">${org}</div><div class="mock-sub">${sub}</div></div></div>`;
+    const role = { rn: "Registered Nurse on the Adult Medical Ward", peng: "Design Engineer in the Infrastructure Division", elec309a: "Electrician – commercial and industrial installations (about 2,000 hours per year)", teacher: "Secondary School Teacher of English" }[pw.id];
+    const courses = {
+      rn: [["Foundations of Nursing Practice", 6, "A-"], ["Health Assessment", 3, "A"], ["Medical-Surgical Nursing I & II", 12, "B+"], ["Clinical Practicum (1,400 hours)", 18, "Pass"]],
+      peng: [["Engineering Mechanics", 6, "A-"], ["Structural Analysis", 6, "B+"], ["Geotechnical Engineering", 3, "A"], ["Capstone Design Project", 9, "A"]],
+      elec309a: [["Electrical Theory and Circuits", 120, "Pass"], ["Wiring Methods and Codes", 160, "Pass"], ["Motor Controls", 80, "Pass"], ["Workshop Practice", 400, "Pass"]],
+      teacher: [["Curriculum and Instruction", 6, "A"], ["Educational Psychology", 3, "A-"], ["Classroom Assessment", 3, "B+"], ["Practice Teaching (2 placements)", 12, "Pass"]],
+    }[pw.id];
     const docs = {
-      education: `<div class="mock-head"><div class="mock-seal">HU</div><div><div class="mock-org">Harbourview University</div><div class="mock-sub">School of Nursing</div></div></div>
-        <h3 class="mock-title">Bachelor of Nursing (Honours)</h3>
-        <p>This is to certify that <strong>${name}</strong> has completed the requirements of the four-year program and was awarded the degree on <strong>June 30, 2018</strong>.</p>
-        <table class="mock-table"><thead><tr><th>Course</th><th>Credits</th><th>Grade</th></tr></thead><tbody>
-        <tr><td>Foundations of Nursing Practice</td><td>6</td><td>A-</td></tr><tr><td>Health Assessment</td><td>3</td><td>A</td></tr>
-        <tr><td>Medical-Surgical Nursing I &amp; II</td><td>12</td><td>B+</td></tr><tr><td>Pharmacology for Nurses</td><td>3</td><td>A-</td></tr>
-        <tr><td>Clinical Practicum (1,400 hours)</td><td>18</td><td>Pass</td></tr></tbody></table>`,
-      license: `<div class="mock-head"><div class="mock-seal">NRB</div><div><div class="mock-org">Nursing Registration Board</div><div class="mock-sub">Certificate of Registration</div></div></div>
-        <h3 class="mock-title">Registered Nurse (General)</h3>
-        <table class="mock-kv">${row("Name", name)}${row("Registration no.", "RN-000000")}${row("First registered", "August 15, 2018")}${row("Valid until", "December 31, 2027")}${row("Status", "Active")}</table>`,
-      practice: `<div class="mock-head"><div class="mock-seal">VH</div><div><div class="mock-org">Victoria Harbour General Hospital</div><div class="mock-sub">Human Resources Department</div></div></div>
+      degree: `${head("HU", "Harbourview University", pw.id === "elec309a" ? "Institute of Technical Training" : "Office of the Registrar")}
+        <h3 class="mock-title">${esc(id === "teachered" ? "Postgraduate Diploma in Education" : pw.mockTitle)}</h3>
+        <p>This is to certify that <strong>${name}</strong> has completed the requirements of the program.</p>
+        <table class="mock-table"><thead><tr><th>Course</th><th>${pw.id === "elec309a" ? "Hours" : "Credits"}</th><th>Grade</th></tr></thead><tbody>
+        ${courses.map((c) => `<tr><td>${esc(c[0])}</td><td>${c[1]}</td><td>${c[2]}</td></tr>`).join("")}</tbody></table>`,
+      licence: `${head("REG", pw.id === "teacher" ? "Education Authority" : "Professional Registration Board", "Certificate of Registration")}
+        <h3 class="mock-title">${pw.id === "teacher" ? "Registered Teacher" : "Registered Nurse (General)"}</h3>
+        <table class="mock-kv">${row("Name", name)}${row("Registration no.", "000000")}${row("First registered", "August 15, 2018")}${row("Status", "Active")}</table>`,
+      employment: `${head("HR", "Victoria Harbour " + (pw.id === "rn" ? "General Hospital" : pw.id === "elec309a" ? "Electrical Contractors Ltd." : "Engineering Group"), "Human Resources Department")}
         <p class="mock-date">October 2, 2026</p><p>To whom it may concern,</p>
-        <p>This letter confirms that <strong>${name}</strong> was employed full-time as a <strong>Registered Nurse</strong> on the Adult Medical Ward from <strong>January 2019 to March 2026</strong>.</p>
-        <p>Her duties included patient assessment, medication administration, care planning and supervising nursing students for a 32-bed unit.</p>
+        <p>This letter confirms that <strong>${name}</strong> was employed full-time as <strong>${esc(role)}</strong> from <strong>January 2019 to March 2026</strong>.</p>
         <p>Sincerely,<br><em>HR Officer</em></p>`,
-      language: `<div class="mock-head"><div class="mock-seal">ELT</div><div><div class="mock-org">English Language Test</div><div class="mock-sub">Test Report Form – Academic</div></div></div>
-        <table class="mock-kv">${row("Candidate", name)}${row("Test date", "October 18, 2025")}</table>
-        <table class="mock-table"><thead><tr><th>Listening</th><th>Reading</th><th>Writing</th><th>Speaking</th><th>Overall</th></tr></thead>
-        <tbody><tr><td>8.0</td><td>7.0</td><td>7.0</td><td>7.5</td><td><strong>7.5</strong></td></tr></tbody></table>`,
-      police: `<div class="mock-head"><div class="mock-seal">PD</div><div><div class="mock-org">Police Records Office</div><div class="mock-sub">Certificate of No Criminal Conviction</div></div></div>
+      language: `${head("TR", id === "nppe" ? "Professional Practice Exam" : "English Language Test", "Result report")}
+        <table class="mock-kv">${row("Candidate", name)}${row("Test date", "October 18, 2025")}${row("Result", id === "nppe" ? "Pass" : "Overall 7.5")}</table>`,
+      police: `${head("PD", "Police Records Office", "Criminal Record Check")}
         <p>A search of the records held by this office found <strong>no criminal conviction</strong> recorded against the person named below.</p>
-        <table class="mock-kv">${row("Name", name)}${row("Date issued", "September 30, 2026")}${row("Purpose", "Professional registration – overseas")}</table>`,
-      status: `<div class="mock-head"><div class="mock-seal">IMM</div><div><div class="mock-org">Immigration document</div><div class="mock-sub">Work permit</div></div></div>
-        <table class="mock-kv">${row("Holder", name)}${row("Permit type", "Open work permit")}${row("Issued", "May 12, 2026")}${row("Valid until", "November 30, 2028")}${row("Conditions", "May work for any employer in Canada")}</table>`,
+        <table class="mock-kv">${row("Name", name)}${row("Date issued", "September 30, 2026")}</table>`,
+      status: `${head("ID", "Identity document", id === "status" ? "Work permit" : "Passport – photo page")}
+        <table class="mock-kv">${row("Holder", name)}${row("Document no.", "X0000000")}${row("Valid until", "November 30, 2028")}</table>`,
     };
-    return `<div class="mock-doc" data-watermark="${esc(t("sampleMark"))}">${docs[id] || ""}</div>
+    return `<div class="mock-doc" data-watermark="${esc(t("sampleMark"))}">${docs[d.mock] || docs.degree}</div>
       <p class="small muted" style="margin:8px 0 0">${I.info} ${t("sampleNote")}</p>`;
   }
 

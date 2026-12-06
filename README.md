@@ -2,7 +2,16 @@
 
 High-fidelity prototype for **SFWRENG 4HC3 – Design Project M4 (Group DT3)**.
 
-NextStep Canada helps internationally educated nurses find out how their qualifications compare with Ontario's requirements, what to do first, and what it will cost. Every requirement links to its official source and shows when it was last checked.
+NextStep Canada helps internationally trained professionals find out how their qualifications compare with Ontario's requirements, what to do first, and what it will cost. Every requirement links to its official source and shows when it was last checked.
+
+Full pathways are included for four professions in Ontario:
+
+- **Registered Nurse** (College of Nurses of Ontario)
+- **Professional Engineer** (Professional Engineers Ontario)
+- **Electrician – Construction and Maintenance 309A** (Skilled Trades Ontario)
+- **Teacher** (Ontario College of Teachers)
+
+Other regulated professions show up in the profession search as "coming soon".
 
 It is a plain HTML/CSS/JavaScript site. There is no framework and no build step.
 
@@ -24,7 +33,8 @@ It is a plain HTML/CSS/JavaScript site. There is no framework and no build step.
 ## Demo walkthrough (for graders)
 
 1. **Home** → *Sign in* → **Use demo account** → *Sign in*. This loads Winnie Cheung, a registered nurse trained in Hong Kong. *Create account* also has a **Use demo details** button. Both password fields have a **Show/Hide** toggle.
-2. **Profile** (step 1) is pre-filled. Change anything you like, then *Save and continue*.
+2. **Profile** (step 1) is pre-filled for the nurse demo. To try another pathway, type in the profession search box or click one of the *Full pathways available* chips. Changing profession starts a new assessment and plan. Then click *Save and continue*.
+   - **Pathway preview:** shows the first step, the order of the steps, costs and time before any upload. It's also available without an account from the home page, with a profession picker.
 3. **Documents** (step 2):
    - Upload a real PDF, JPG or PNG, or click *Use sample file*.
    - Open **What is this?** for an explanation and an example.
@@ -50,7 +60,8 @@ The site works on phones and desktops (responsive down to 360 px).
 ```
 index.html        page shell
 css/styles.css    all styles (design tokens at the top)
-js/data.js        requirement content, fees, sources, change history (EN + FR)
+js/data.js        sources, nursing pathway, glossary, FAQ, demo user (EN + FR)
+js/pathways.js    engineer, electrician and teacher pathways + profession registry (EN + FR)
 js/i18n.js        interface text (EN + FR) and dropdown options
 js/app.js         screens, routing (#/route) and interactions
 assets/           favicon
@@ -61,8 +72,12 @@ lib/pdfjs/        pdf.js 3.11.174 (Mozilla, Apache-2.0), used for PDF previews
 
 ## Sources (checked Dec 6, 2026)
 
-- College of Nurses of Ontario: registration guide for applicants educated outside Canada; fees; English/French proficiency; evidence of practice; transition to practice; approved credential assessment providers.
-- NCSBN: NCLEX fee changes effective Feb 1, 2027.
-- WES: instructions for CNO applicants, and its fees.
+- **Nurse:**
+  - College of Nurses of Ontario: registration guide, fees, language, evidence of practice, transition to practice, approved assessment providers
+  - NCSBN: NCLEX fee change
+  - WES
+- **Engineer:** PEO licence application page, academic and Competency-Based Assessment FAQs, and the 2025 Fair Registration Practices Report (experience requirement reduced to 24 months on July 1, 2026).
+- **Electrician:** Skilled Trades Ontario Trade Equivalency Assessment page and apprenticeship programs chart (309A, 9,000 hours), plus Ontario.ca (certifying exam fee).
+- **Teacher:** Ontario College of Teachers requirements, internationally educated teachers, language requirements, criminal record check, fees, and the January 2024 applicant update.
 
 This is a prototype. It is not an official assessment, and CNO makes all final decisions.
