@@ -20,17 +20,7 @@ It is a plain HTML/CSS/JavaScript site. There is no framework and no build step.
 - **Live:** deploy to Vercel (see below) and share the URL.
 - **Locally:** open `index.html` in a browser. Or run `python -m http.server` in this folder and go to <http://localhost:8000>.
 
-## Deploy on Vercel
-
-1. Push this folder to GitHub.
-2. In Vercel: **Add New → Project →** import the repo.
-3. Use these settings:
-   - **Framework Preset:** Other
-   - **Build Command:** leave empty
-   - **Output Directory:** leave empty (the site is the repo root)
-4. Click **Deploy**. Every push to `main` redeploys.
-
-## Demo walkthrough (for graders)
+## Demo walkthrough
 
 1. **Home** → *Sign in* → **Use demo account** → *Sign in*. This loads Winnie Cheung, a registered nurse trained in Hong Kong. *Create account* also has a **Use demo details** button. Both password fields have a **Show/Hide** toggle.
 2. **Profile** (step 1) is pre-filled for the nurse demo. To try another pathway, type in the profession search box or click one of the *Full pathways available* chips. Changing profession starts a new assessment and plan. Then click *Save and continue*.
