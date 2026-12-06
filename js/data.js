@@ -53,22 +53,22 @@ const SOURCES = {
     org: "College of Nurses of Ontario",
   },
   cnoNclex: {
-    name: { en: "CNO – Registered nurse examination", fr: "OIIO – Examen d’infirmière autorisée" },
+    name: { en: "CNO – Registered nurse examination", fr: "OIIO – Examens d’inscription" },
     url: "https://cno.org/become-a-nurse/examinations/registered-nurse-examinations",
     org: "College of Nurses of Ontario",
   },
   ncsbnFee: {
-    name: { en: "NCSBN – NCLEX fee changes Feb. 1", fr: "NCSBN – Changement des droits du NCLEX au 1er février" },
+    name: { en: "NCSBN – NCLEX fee changes Feb. 1", fr: "NCSBN – Nouveaux droits du NCLEX au 1er février" },
     url: "https://ncsbn.org/news/nclex-fee-changes-feb1",
     org: "NCSBN",
   },
   wesCno: {
-    name: { en: "WES – Instructions for CNO applicants", fr: "WES – Instructions pour les candidats de l’OIIO" },
+    name: { en: "WES – Instructions for CNO applicants", fr: "WES – Instructions pour les demandes à l’OIIO" },
     url: "https://www.wes.org/evaluations-and-fees/education/instructions-for-the-candidates-for-registration-with-the-college-of-nurses-of-ontario/",
     org: "World Education Services",
   },
   peoApply: {
-    name: { en: "PEO – Become a professional engineer", fr: "PEO – Devenir ingénieur" },
+    name: { en: "PEO – Become a professional engineer", fr: "PEO – Obtenir un permis d’ingénieur" },
     url: "https://peo.on.ca/licence-applications/become-professional-engineer",
     org: "Professional Engineers Ontario",
   },
@@ -108,7 +108,7 @@ const SOURCES = {
     org: "Skilled Trades Ontario",
   },
   octReq: {
-    name: { en: "OCT – Requirements to become a teacher", fr: "OEEO – Exigences pour devenir enseignant" },
+    name: { en: "OCT – Requirements to become a teacher", fr: "OEEO – Exigences pour enseigner en Ontario" },
     url: "https://oct.ca/becoming-a-teacher/requirements",
     org: "Ontario College of Teachers",
   },
@@ -170,10 +170,10 @@ const RN_DOCS = [
     id: "license",
     mock: "licence",
     required: true,
-    name: { en: "Current nursing registration", fr: "Inscription actuelle comme infirmière" },
+    name: { en: "Current nursing registration", fr: "Inscription actuelle au registre infirmier" },
     what: {
       en: "Proof that you are (or were) registered as a nurse where you trained.",
-      fr: "Preuve que vous êtes (ou étiez) inscrite comme infirmière là où vous avez été formée.",
+      fr: "Preuve de votre inscription (actuelle ou passée) au registre infirmier là où vous avez suivi votre formation.",
     },
     example: {
       en: "Example: registration certificate from the Nursing Council of Hong Kong.",
@@ -192,11 +192,11 @@ const RN_DOCS = [
     name: { en: "Proof of recent nursing work", fr: "Preuve de travail infirmier récent" },
     what: {
       en: "A letter or form from your employer showing you worked as a nurse in the past 3 years: your job title, dates, setting and patients.",
-      fr: "Une lettre ou un formulaire de votre employeur montrant que vous avez travaillé comme infirmière au cours des 3 dernières années : poste, dates, milieu et patients.",
+      fr: "Une lettre ou un formulaire de votre employeur montrant que vous avez exercé la profession infirmière au cours des 3 dernières années : poste, dates, milieu de travail et clientèle.",
     },
     example: {
       en: "Example: letter from your hospital’s HR office listing your RN role on a medical ward, 2019–2026.",
-      fr: "Exemple : lettre des ressources humaines de votre hôpital indiquant votre poste d’infirmière en médecine, 2019–2026.",
+      fr: "Exemple : lettre des ressources humaines de votre hôpital indiquant votre poste en soins infirmiers dans une unité de médecine, 2019–2026.",
     },
     officialRoute: {
       en: "CNO requires a Verification of Nursing Practice form sent directly by your employer – you cannot send it yourself.",
@@ -215,7 +215,7 @@ const RN_DOCS = [
     },
     example: {
       en: "Example: IELTS report with Writing 6.5, Speaking 7, Listening 7, Reading 6.5, overall 7.",
-      fr: "Exemple : bulletin IELTS avec Écrit 6,5, Oral 7, Écoute 7, Lecture 6,5, total 7.",
+      fr: "Exemple : relevé IELTS – expression écrite 6,5, expression orale 7, compréhension orale 7, compréhension écrite 6,5, note globale 7.",
     },
     officialRoute: {
       en: "Results must be sent to CNO directly by the test provider and be less than 2 years old.",
@@ -249,7 +249,7 @@ const RN_DOCS = [
     name: { en: "Proof of immigration status", fr: "Preuve de statut d’immigration" },
     what: {
       en: "Proof that you can work as a nurse in Canada.",
-      fr: "Preuve que vous pouvez travailler comme infirmière au Canada.",
+      fr: "Preuve que vous avez le droit d’exercer la profession infirmière au Canada.",
     },
     example: {
       en: "Example: permanent resident card or an open work permit.",
@@ -285,7 +285,7 @@ const RN_REQS = [
     result: "met",
     meaning: {
       en: "You worked as an RN until 2026, which is within the last 3 years. Your employer will still need to send CNO a verification form.",
-      fr: "Vous avez travaillé comme infirmière autorisée jusqu’en 2026, soit au cours des 3 dernières années. Votre employeur devra quand même envoyer un formulaire de vérification à l’OIIO.",
+      fr: "Vous avez exercé la profession infirmière jusqu’en 2026, soit au cours des 3 dernières années. Votre employeur devra tout de même envoyer un formulaire de vérification à l’OIIO.",
     },
     verified: true,
     source: "cnoPractice",
@@ -296,7 +296,7 @@ const RN_REQS = [
     result: "confirm",
     meaning: {
       en: "Your nursing education was in English, which may meet this requirement without a test. If CNO asks for a test, IELTS needs 6.5 / 7 / 7 / 6.5 (overall 7).",
-      fr: "Votre formation était en anglais, ce qui peut satisfaire à cette exigence sans test. Si l’OIIO demande un test, l’IELTS exige 6,5 / 7 / 7 / 6,5 (total 7).",
+      fr: "Votre formation était en anglais, ce qui peut satisfaire à cette exigence sans test. Si l’OIIO demande un test, l’IELTS exige 6,5 / 7 / 7 / 6,5 (note globale de 7).",
     },
     verified: false,
     source: "cnoLanguage",
@@ -307,7 +307,7 @@ const RN_REQS = [
     result: "action",
     meaning: {
       en: "Internationally educated RNs must complete a CNO-approved online course (7–14 weeks).",
-      fr: "Les infirmières formées à l’étranger doivent suivre un cours en ligne approuvé par l’OIIO (7 à 14 semaines).",
+      fr: "Le personnel infirmier formé à l’étranger doit suivre un cours en ligne approuvé par l’OIIO (7 à 14 semaines).",
     },
     verified: true,
     source: "cnoTtp",
@@ -340,7 +340,7 @@ const RN_REQS = [
     result: "met",
     meaning: {
       en: "Uploaded. CNO only accepts checks under 6 months old, so plan to renew it if your application takes longer.",
-      fr: "Téléversée. L’OIIO n’accepte que les vérifications de moins de 6 mois; prévoyez la renouveler si votre demande prend plus de temps.",
+      fr: "Téléversée. L’OIIO n’accepte que les vérifications de moins de 6 mois; prévoyez de la renouveler si votre demande prend plus de temps.",
     },
     verified: true,
     source: "cnoPolice",
@@ -351,7 +351,7 @@ const RN_REQS = [
     result: "met",
     meaning: {
       en: "Your work permit allows you to work as a nurse in Ontario.",
-      fr: "Votre permis de travail vous permet de travailler comme infirmière en Ontario.",
+      fr: "Votre permis de travail vous permet d’exercer la profession infirmière en Ontario.",
     },
     verified: true,
     source: "cnoWork",
@@ -377,7 +377,7 @@ const RN_STEPS = [
     hard: true,
     hardNote: {
       en: "Many people still follow old guides that say to apply to NNAS first. Since April 1, 2025, CNO uses approved assessment providers instead.",
-      fr: "Beaucoup suivent encore d’anciens guides qui disent de passer d’abord par le NNAS. Depuis le 1er avril 2025, l’OIIO utilise plutôt des fournisseurs d’évaluation approuvés.",
+      fr: "Beaucoup de gens suivent encore d’anciens guides qui disent de passer d’abord par le Service national d’évaluation infirmière (NNAS). Depuis le 1er avril 2025, l’OIIO fait plutôt appel à des fournisseurs d’évaluation approuvés.",
     },
     source: "wesCno",
   },
@@ -386,11 +386,11 @@ const RN_STEPS = [
     title: { en: "Apply to CNO and pay the application fee", fr: "Présenter une demande à l’OIIO et payer les droits" },
     desc: {
       en: "Create your CNO account, start a new application and pay the non-refundable fee. CNO starts once it has your fee and assessment.",
-      fr: "Créez votre compte OIIO, commencez une demande et payez les droits non remboursables. L’OIIO commence dès qu’elle reçoit les droits et l’évaluation.",
+      fr: "Créez votre compte OIIO, commencez une demande et payez les droits non remboursables. L’OIIO commence le traitement dès qu’elle reçoit les droits et l’évaluation.",
     },
     cost: 433,
     costNote: { en: "+ 13% HST, non-refundable", fr: "+ TVH de 13 %, non remboursable" },
-    time: { en: "About 12 months for CNO to finish (guideline only)", fr: "Environ 12 mois pour l’OIIO (à titre indicatif)" },
+    time: { en: "About 12 months for CNO to finish (guideline only)", fr: "Environ 12 mois de traitement à l’OIIO (à titre indicatif)" },
     confirmed: true,
     source: "cnoGuide",
   },
@@ -402,7 +402,7 @@ const RN_STEPS = [
       fr: "Envoyez à votre employeur le formulaire de vérification de la pratique. Il doit l’envoyer directement à l’OIIO.",
     },
     cost: 0,
-    costNote: { en: "No CNO fee", fr: "Aucun droit de l’OIIO" },
+    costNote: { en: "No CNO fee", fr: "Aucuns frais exigés par l’OIIO" },
     time: { en: "Depends on your employer", fr: "Selon votre employeur" },
     confirmed: true,
     hard: true,
@@ -519,25 +519,25 @@ const RN_CHANGES = [
     stepId: "eca",
     date: "2025-04-01",
     effective: "2025-04-01",
-    title: { en: "First step changed from NNAS to approved assessment providers", fr: "La première étape passe du NNAS aux fournisseurs approuvés" },
-    before: { en: "Apply to NNAS first", fr: "Passer d’abord par le NNAS" },
+    title: { en: "First step changed from NNAS to approved assessment providers", fr: "La première étape n’est plus le NNAS, mais un fournisseur approuvé" },
+    before: { en: "Apply to NNAS first", fr: "Passer d’abord par le NNAS (Service national d’évaluation infirmière)" },
     after: { en: "Use a CNO-approved credential assessment provider", fr: "Passer par un fournisseur d’évaluation approuvé par l’OIIO" },
     summary: {
       en: "Since April 1, 2025, internationally educated applicants to CNO have their education checked by an approved provider instead of NNAS.",
-      fr: "Depuis le 1er avril 2025, la formation des candidates formées à l’étranger est vérifiée par un fournisseur approuvé plutôt que par le NNAS.",
+      fr: "Depuis le 1er avril 2025, les diplômes des personnes formées à l’étranger sont vérifiés par un fournisseur approuvé plutôt que par le NNAS.",
     },
     source: "cnoGuide",
   },
 ];
 
 const GLOSSARY = [
-  { term: { en: "CNO", fr: "OIIO (CNO)" }, def: { en: "College of Nurses of Ontario – the organization that decides who can work as a nurse in Ontario.", fr: "Ordre des infirmières et infirmiers de l’Ontario – l’organisme qui décide qui peut exercer comme infirmière en Ontario." } },
+  { term: { en: "CNO", fr: "OIIO (CNO)" }, def: { en: "College of Nurses of Ontario – the organization that decides who can work as a nurse in Ontario.", fr: "Ordre des infirmières et infirmiers de l’Ontario – l’organisme qui décide qui peut exercer la profession infirmière en Ontario." } },
   { term: { en: "Credential assessment (ECA)", fr: "Évaluation des diplômes (EDE)" }, def: { en: "A report from an approved company that checks your degree is real and compares it to Canadian education.", fr: "Un rapport d’une entreprise approuvée qui vérifie votre diplôme et le compare à la formation canadienne." } },
-  { term: { en: "NCLEX-RN", fr: "NCLEX-RN" }, def: { en: "The computer-based exam all new registered nurses in Ontario must pass.", fr: "L’examen informatisé que toutes les nouvelles infirmières autorisées de l’Ontario doivent réussir." } },
-  { term: { en: "Jurisprudence exam", fr: "Examen de jurisprudence" }, def: { en: "A short online exam about the laws and standards nurses follow in Ontario.", fr: "Un court examen en ligne sur les lois et normes que suivent les infirmières en Ontario." } },
-  { term: { en: "Transition to practice (TTP)", fr: "Transition vers la pratique" }, def: { en: "An online course that prepares internationally educated nurses for nursing in Ontario.", fr: "Un cours en ligne qui prépare les infirmières formées à l’étranger à exercer en Ontario." } },
+  { term: { en: "NCLEX-RN", fr: "NCLEX-RN" }, def: { en: "The computer-based exam all new registered nurses in Ontario must pass.", fr: "L’examen informatisé que doit réussir toute personne qui demande l’inscription comme infirmière ou infirmier autorisé en Ontario." } },
+  { term: { en: "Jurisprudence exam", fr: "Examen de jurisprudence" }, def: { en: "A short online exam about the laws and standards nurses follow in Ontario.", fr: "Un court examen en ligne sur les lois et les normes que doit respecter le personnel infirmier en Ontario." } },
+  { term: { en: "Transition to practice (TTP)", fr: "Transition vers la pratique" }, def: { en: "An online course that prepares internationally educated nurses for nursing in Ontario.", fr: "Un cours en ligne qui prépare le personnel infirmier formé à l’étranger à exercer en Ontario." } },
   { term: { en: "Bridging program", fr: "Programme de transition" }, def: { en: "Extra courses or training that fill gaps between your education and Ontario’s requirements.", fr: "Des cours ou formations qui comblent l’écart entre votre formation et les exigences de l’Ontario." } },
-  { term: { en: "Evidence of practice", fr: "Preuve d’exercice" }, def: { en: "Proof that you have worked as a nurse recently (within the last 3 years).", fr: "Preuve que vous avez exercé comme infirmière récemment (au cours des 3 dernières années)." } },
+  { term: { en: "Evidence of practice", fr: "Preuve d’exercice" }, def: { en: "Proof that you have worked as a nurse recently (within the last 3 years).", fr: "Preuve que vous avez exercé la profession infirmière récemment (au cours des 3 dernières années)." } },
   { term: { en: "HST", fr: "TVH" }, def: { en: "Harmonized Sales Tax – 13% tax added to most fees in Ontario.", fr: "Taxe de vente harmonisée – taxe de 13 % ajoutée à la plupart des droits en Ontario." } },
 ];
 
@@ -552,7 +552,7 @@ const FAQ = [
   },
   {
     q: { en: "Can someone help me with my plan?", fr: "Quelqu’un peut-il m’aider avec mon plan?" },
-    a: { en: "Yes. Use “Share my plan” to send a read-only link or a printable summary to a friend or settlement worker. They do not need an account.", fr: "Oui. Utilisez « Partager mon plan » pour envoyer un lien en lecture seule ou un résumé imprimable à une amie ou à une intervenante. Aucun compte n’est requis." },
+    a: { en: "Yes. Use “Share my plan” to send a read-only link or a printable summary to a friend or settlement worker. They do not need an account.", fr: "Oui. Utilisez « Partager mon plan » pour envoyer un lien en lecture seule ou un résumé imprimable à un proche ou à une personne qui vous aide dans vos démarches. Aucun compte n’est requis." },
   },
   {
     q: { en: "What happens if a requirement changes?", fr: "Que se passe-t-il si une exigence change?" },

@@ -58,6 +58,7 @@
     }
     return s;
   }
+  const C = () => (state.lang === "fr" ? "\u00a0:" : ":"); // French puts a space before the colon
   const L = (obj) => (obj ? obj[state.lang] ?? obj.en : "");
   function esc(s) {
     return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -205,8 +206,8 @@
     const notifs = state.notif.app ? notifItems() : [];
     $("#site-header").innerHTML = `
       <div class="container header-inner">
-        <a class="brand" href="#/" aria-label="NextStep Canada – home">${logoSvg()}<span class="brand-name">NextStep <span>Canada</span></span></a>
-        <nav class="main-nav" id="main-nav" aria-label="Main">${nav}</nav>
+        <a class="brand" href="#/" aria-label="NextStep Canada – ${t("home")}">${logoSvg()}<span class="brand-name">NextStep <span>Canada</span></span></a>
+        <nav class="main-nav" id="main-nav" aria-label="${t("menu")}">${nav}</nav>
         <div class="header-tools">
           <div class="lang-toggle head-lang" role="group" aria-label="${t("langLabel")}">
             <button type="button" data-action="lang" data-lang="en" aria-pressed="${state.lang === "en"}" lang="en">EN</button>
@@ -227,7 +228,7 @@
             </div>
           </div>
           <div class="menu-wrap">
-            <button type="button" class="avatar" data-action="toggle-menu" data-menu="acct-menu" aria-haspopup="true" aria-expanded="false" aria-label="${t("account")}: ${esc(state.user.name)}">${initials(state.user.name)}</button>
+            <button type="button" class="avatar" data-action="toggle-menu" data-menu="acct-menu" aria-haspopup="true" aria-expanded="false" aria-label="${t("account")}${C()} ${esc(state.user.name)}">${initials(state.user.name)}</button>
             <div class="dropdown" id="acct-menu">
               <div class="dd-head"><strong>${esc(state.user.name)}</strong><span class="small muted">${esc(state.user.email)}</span></div>
               <a href="#/profile">${I.user}${t("profileLink")}</a>
@@ -280,7 +281,7 @@
           <p class="hero-note">${I.info}${t("currentNote")}</p>
         </div>
         <div class="hero-card" aria-hidden="true">
-          <h3>${t("exampleLabel")}: ${esc(profLabel("rn"))} · Ontario</h3>
+          <h3>${t("exampleLabel")}${C()} ${esc(profLabel("rn"))} · Ontario</h3>
           ${sample.map((s, i) => `<div class="mini-step"><span class="num ${i === 0 ? "done" : ""}">${i === 0 ? "✓" : i + 1}</span><span>${esc(L(s.title))}</span><span class="amt">${s.cost ? money(s.cost) : s.cost === 0 ? "—" : "…"}</span></div>`).join("")}
         </div>
       </div>
@@ -392,7 +393,7 @@
             <p class="hint" id="prof-hint">${t("professionHint")}</p>
             <div class="search-wrap">${I.search}<input id="p-profession" name="profession" type="text" list="prof-list" autocomplete="off" aria-describedby="prof-hint" placeholder="${esc(t("professionPh"))}" value="${pid ? esc(profLabel(pid)) : ""}"></div>
             <datalist id="prof-list">${profOptions()}</datalist>
-            <div class="prof-chips" role="group" aria-label="${esc(t("available"))}"><span class="small muted">${t("available")}:</span>
+            <div class="prof-chips" role="group" aria-label="${esc(t("available"))}"><span class="small muted">${t("available")}${C()}</span>
               ${Object.values(PATHWAYS).map((x) => `<button type="button" class="chip" data-action="pick-prof" data-prof="${x.id}" aria-pressed="${pid === x.id}">${esc(L(x.label))}</button>`).join("")}</div>
           </div>
           <div id="prof-msg"></div>
@@ -433,7 +434,7 @@
       <div class="page-head"><h1>${t("docsTitle")}</h1><p>${t("docsLead")}</p></div>
       <div class="alert alert-info">${I.info}<p>${t("docsOfficialNote")}</p></div>
       <div class="progress-line"><span id="doc-count">${t("uploadedCount", { n: doneReq, total: req.length })}</span><div class="bar" aria-hidden="true"><span style="width:${pct}%"></span></div>
-        <button type="button" class="btn btn-ghost btn-sm no-print" data-action="sample-all">${t("useSample")} (demo)</button></div>
+        <button type="button" class="btn btn-ghost btn-sm no-print" data-action="sample-all">${t("useSampleAll")}</button></div>
       <div id="doc-error"></div>
       <div class="doc-list">
         ${PW().docs.map((d) => docCard(d)).join("")}
@@ -471,7 +472,7 @@
         <div class="doc-help">
           <p>${esc(L(d.what))}</p>
           <div class="example">${esc(L(d.example))}</div>
-          <div class="official">${I.info}<div><strong>${t("forCno")}:</strong> ${esc(L(d.officialRoute))}</div></div>
+          <div class="official">${I.info}<div><strong>${t("forCno")}${C()}</strong> ${esc(L(d.officialRoute))}</div></div>
           ${sourceHtml(d.source)}
         </div>
       </details>
@@ -523,7 +524,7 @@
         ${statBtn("confirm", t("summaryConfirm"), I.help)}
       </div>
       <div class="chips" role="group" aria-label="${t("filterLabel")}">
-        <span class="label">${t("filterLabel")}:</span>
+        <span class="label">${t("filterLabel")}${C()}</span>
         ${[["all", t("all")], ["met", t("met")], ["action", t("action")], ["confirm", t("toConfirm")]].map(([k, l]) => `<button type="button" class="chip" data-action="filter" data-filter="${k}" aria-pressed="${reportFilter === k}">${l}</button>`).join("")}
       </div>
       ${rows.length ? `
@@ -577,9 +578,9 @@
       <section class="change-banner" aria-labelledby="chg-title">
         <div class="ic">${I.trend}</div>
         <div style="flex:1">
-          <h2 id="chg-title">${t("changeBannerTitle")}: ${esc(L(change.title))}</h2>
+          <h2 id="chg-title">${t("changeBannerTitle")}${C()} ${esc(L(change.title))}</h2>
           <p>${esc(L(change.summary))}</p>
-          <div class="compare"><span>${t("before")}:</span><span class="old">${esc(L(change.before))}</span>${I.arrowR}<span class="new">${esc(L(change.after))}</span><span class="muted">· ${t("effective")} ${fmtDate(change.effective)}</span></div>
+          <div class="compare"><span>${t("before")}${C()}</span><span class="old">${esc(L(change.before))}</span>${I.arrowR}<span class="new">${esc(L(change.after))}</span><span class="muted">· ${t("effective")} ${fmtDate(change.effective)}</span></div>
           ${sourceHtml(change.source)}
           <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
             <button type="button" class="btn btn-secondary btn-sm" data-action="focus-step" data-step="${change.stepId}">${t("viewPlan")}</button>
@@ -623,7 +624,7 @@
         </div>
         <p class="step-desc">${esc(L(s.desc))}</p>
         <div class="step-meta">
-          <div class="meta-block"><div class="k">${t("costLabel")}</div><div class="v">${cost}</div><div class="n">${esc(L(s.costNote))}</div></div>
+          <div class="meta-block"><div class="k">${t("costLabel")}</div><div class="v">${cost}</div>${L(s.costNote) !== cost ? `<div class="n">${esc(L(s.costNote))}</div>` : ""}</div>
           <div class="meta-block"><div class="k">${t("timeLabel")}</div><div class="v" style="font-weight:500">${esc(L(s.time))}</div></div>
           <div class="meta-block"><label for="st-${s.id}">${t("statusLabel")}</label>
             <select id="st-${s.id}" data-action="step-status" data-step="${s.id}">
@@ -714,7 +715,7 @@
             <div class="step-body">
               <div class="step-head"><h2 class="step-title">${esc(L(s.title))}</h2>${o.p ? `<span class="badge badge-neutral">${stLabel[st]}</span>` : ""}${s.changed ? `<span class="badge badge-change">${I.trend}${t("changedBadge")}</span>` : ""}</div>
               <p class="step-desc">${esc(L(s.desc))}</p>
-              ${o.c ? `<p class="small" style="margin:0 0 6px"><strong>${t("costLabel")}:</strong> ${s.cost ? (s.costFrom ? t("from") + " " : "") + money(s.cost) + " " : ""}${esc(L(s.costNote))} · <strong>${t("timeLabel")}:</strong> ${esc(L(s.time))}</p>` : ""}
+              ${o.c ? `<p class="small" style="margin:0 0 6px"><strong>${t("costLabel")}${C()}</strong> ${s.cost ? (s.costFrom ? t("from") + " " : "") + money(s.cost) + " " : ""}${esc(L(s.costNote))} · <strong>${t("timeLabel")}${C()}</strong> ${esc(L(s.time))}</p>` : ""}
               ${o.s ? sourceHtml(s.source) : ""}
             </div></li>`;
         }).join("")}
@@ -1303,7 +1304,7 @@
     }
     body += `<p class="small muted" style="margin:12px 0 0">${t("uploadedOn", { date: fmtDate(meta.date) })} · ${esc(meta.fileName)}</p>
       <div class="actions" style="margin-top:12px"><label class="btn btn-secondary btn-sm" for="file-${id}" data-action="close-modal">${I.upload}${t("replace")}</label><span class="spacer"></span><button type="button" class="btn btn-primary btn-sm" data-action="close-modal">${t("close")}</button></div>`;
-    openModal(`${t("previewTitle")}: ${L(d.name)}`, body);
+    openModal(`${t("previewTitle")}${C()} ${L(d.name)}`, body);
     if ($("#pdf-view")) renderPdf($("#pdf-view"), f || url, url, meta.fileName);
   }
 
